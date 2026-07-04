@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Parents - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">
+                <i class="fas fa-user-friends text-primary me-2"></i>Manage Parents
+            </h2>
+            <p class="text-muted mb-0">Add, edit, and manage parent accounts</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addParentModal">
+            <i class="fas fa-plus me-2"></i>Add Parent
+        </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="card dashboard-card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" name="search" placeholder="Search parents..." value="{{ search }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="center">
+                        <option value="">All Centers</option>
+                        {% for center in centers %}
+                        <option value="{{ center.center_id }}" {{ 'selected' if center_filter == center.center_id }}>{{ center.center_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-filter me-1"></i>Filter
+                    </button>
+                </div>
+                <div class="col-md-3 text-end">
+                    <span class="text-muted">Total: <strong>{{ total }}</strong> parents</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Parents Table -->
+    <div class="card dashboard-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Relationship</th>
+                            <th>Center</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for parent in parents %}
+                        <tr>
+                            <td>
+                                <img src="{{ url_for('static', filename='uploads/profiles/' + parent.profile_image) }}" 
+                                     class="rounded-circle" width="45" height="45"
+                                     onerror="this.src='https://via.placeholder.com/45'">
+                            </td>
+                            <td>
+                                <strong>{{ parent.parent_name }}</strong>
+                                <br><small class="text-muted">{{ parent.occupation or 'N/A' }}</small>
+                            </td>
+                            <td>{{ parent.parent_email }}</td>
+                            <td>{{ parent.phone_number }}</td>
+                            <td><span class="badge bg-info">{{ parent.relationship or 'N/A' }}</span></td>
+                            <td>{{ parent.center_name or 'N/A' }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if parent.is_active else 'secondary' }}">
+                                    {{ 'Active' if parent.is_active else 'Inactive' }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editParentModal{{ parent.parent_id }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <a href="{{ url_for('delete_parent', parent_id=parent.parent_id) }}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Are you sure you want to deactivate this parent?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No parents found</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if total_pages > 1 %}
+        <div class="card-footer">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item {{ 'disabled' if page <= 1 }}">
+                        <a class="page-link" href="{{ url_for('admin_parents', page=page-1, search=search, center=center_filter) }}">Previous</a>
+                    </li>
+                    {% for p in range(1, total_pages + 1) %}
+                    <li class="page-item {{ 'active' if p == page }}">
+                        <a class="page-link" href="{{ url_for('admin_parents', page=p, search=search, center=center_filter) }}">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+                    <li class="page-item {{ 'disabled' if page >= total_pages }}">
+                        <a class="page-link" href="{{ url_for('admin_parents', page=page+1, search=search, center=center_filter) }}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Parent Modal -->
+<div class="modal fade" id="addParentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Add New Parent</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_parent') }}" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" name="parent_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" name="parent_email" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" name="phone_number" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Alternate Number</label>
+                            <input type="tel" class="form-control" name="alternate_number">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Relationship</label>
+                            <select class="form-select" name="relationship">
+                                <option value="Father">Father</option>
+                                <option value="Mother">Mother</option>
+                                <option value="Guardian">Guardian</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Occupation</label>
+                            <input type="text" class="form-control" name="occupation">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ID Proof Number</label>
+                            <input type="text" class="form-control" name="id_proof_number">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Pincode</label>
+                            <input type="text" class="form-control" name="pincode">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Center</label>
+                            <select class="form-select" name="center_id">
+                                <option value="">Select Center</option>
+                                {% for center in centers %}
+                                <option value="{{ center.center_id }}">{{ center.center_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password" placeholder="Default: parent123">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Profile Photo</label>
+                            <input type="file" class="form-control" name="profile_image" accept="image/*">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save Parent</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Parent Modals -->
+{% for parent in parents %}
+<div class="modal fade" id="editParentModal{{ parent.parent_id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Parent</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('edit_parent', parent_id=parent.parent_id) }}" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" name="parent_name" value="{{ parent.parent_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" name="parent_email" value="{{ parent.parent_email }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" name="phone_number" value="{{ parent.phone_number }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Alternate Number</label>
+                            <input type="tel" class="form-control" name="alternate_number" value="{{ parent.alternate_number or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Relationship</label>
+                            <select class="form-select" name="relationship">
+                                <option value="Father" {{ 'selected' if parent.relationship == 'Father' }}>Father</option>
+                                <option value="Mother" {{ 'selected' if parent.relationship == 'Mother' }}>Mother</option>
+                                <option value="Guardian" {{ 'selected' if parent.relationship == 'Guardian' }}>Guardian</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Occupation</label>
+                            <input type="text" class="form-control" name="occupation" value="{{ parent.occupation or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ID Proof Number</label>
+                            <input type="text" class="form-control" name="id_proof_number" value="{{ parent.id_proof_number or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Pincode</label>
+                            <input type="text" class="form-control" name="pincode" value="{{ parent.pincode or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Center</label>
+                            <select class="form-select" name="center_id">
+                                <option value="">Select Center</option>
+                                {% for center in centers %}
+                                <option value="{{ center.center_id }}" {{ 'selected' if parent.center_id == center.center_id }}>{{ center.center_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Profile Photo</label>
+                            <input type="file" class="form-control" name="profile_image" accept="image/*">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="isActiveParent{{ parent.parent_id }}" {{ 'checked' if parent.is_active }}>
+                                <label class="form-check-label" for="isActiveParent{{ parent.parent_id }}">Active</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="2">{{ parent.address or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Update Parent</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

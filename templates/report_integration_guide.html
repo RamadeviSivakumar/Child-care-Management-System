@@ -1,0 +1,350 @@
+<!-- ============================================================
+     REPORT GENERATION SECTION FOR DASHBOARDS
+     Add this section to your dashboard HTML templates
+     ============================================================ -->
+
+<!-- FOR PARENT DASHBOARD (dashboard_parent.html) -->
+<!-- Add after the main dashboard content -->
+<section class="reports-section" style="margin-top: 40px; padding: 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; color: white;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h4 style="color: white; margin-bottom: 5px;">
+                    <i class="fas fa-file-pdf" style="color: #ff6b6b;"></i> Download Your Report
+                </h4>
+                <p style="margin: 0; opacity: 0.9;">Generate and download a comprehensive report of your children and fee information</p>
+            </div>
+            <div class="col-md-4">
+                <div class="btn-group" role="group" style="width: 100%;">
+                    <button type="button" class="btn btn-light btn-block" style="border-radius: 5px 0 0 5px;">
+                        <a href="{{ url_for('parent_report_pdf') }}" style="color: #667eea; text-decoration: none;">
+                            <i class="fas fa-file-pdf"></i> PDF Report
+                        </a>
+                    </button>
+                    <button type="button" class="btn btn-light btn-block" style="border-radius: 0 5px 5px 0;">
+                        <a href="{{ url_for('parent_report_docx') }}" style="color: #667eea; text-decoration: none;">
+                            <i class="fas fa-file-word"></i> Word Report
+                        </a>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- FOR STAFF DASHBOARD (dashboard_staff.html) -->
+<!-- Add after the main dashboard content -->
+<section class="reports-section" style="margin-top: 40px; padding: 30px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border-radius: 10px; color: white;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h4 style="color: white; margin-bottom: 5px;">
+                    <i class="fas fa-file-pdf" style="color: #ff6b6b;"></i> Staff Report
+                </h4>
+                <p style="margin: 0; opacity: 0.9;">Generate a detailed report of children under your care and center information</p>
+            </div>
+            <div class="col-md-4">
+                <div class="btn-group" role="group" style="width: 100%;">
+                    <button type="button" class="btn btn-light btn-block" style="border-radius: 5px 0 0 5px;">
+                        <a href="{{ url_for('staff_report_pdf') }}" style="color: #11998e; text-decoration: none;">
+                            <i class="fas fa-file-pdf"></i> PDF Report
+                        </a>
+                    </button>
+                    <button type="button" class="btn btn-light btn-block" style="border-radius: 0 5px 5px 0;">
+                        <a href="{{ url_for('staff_report_docx') }}" style="color: #11998e; text-decoration: none;">
+                            <i class="fas fa-file-word"></i> Word Report
+                        </a>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- FOR ADMIN DASHBOARD (dashboard_admin.html) -->
+<!-- Add after the main dashboard content -->
+<section class="reports-section" style="margin-top: 40px; padding: 30px; background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); border-radius: 10px; color: white;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h4 style="color: white; margin-bottom: 5px;">
+                    <i class="fas fa-file-pdf" style="color: #fff;"></i> Complete System Report
+                </h4>
+                <p style="margin: 0; opacity: 0.9;">Generate a comprehensive report covering all centers, staff, parents, children and financial data</p>
+            </div>
+            <div class="col-md-4">
+                <div class="btn-group" role="group" style="width: 100%;">
+                    <button type="button" class="btn btn-light btn-block" style="border-radius: 5px 0 0 5px;">
+                        <a href="{{ url_for('admin_report_pdf') }}" style="color: #eb3349; text-decoration: none;">
+                            <i class="fas fa-file-pdf"></i> PDF Report
+                        </a>
+                    </button>
+                    <button type="button" class="btn btn-light btn-block" style="border-radius: 0 5px 5px 0;">
+                        <a href="{{ url_for('admin_report_docx') }}" style="color: #eb3349; text-decoration: none;">
+                            <i class="fas fa-file-word"></i> Word Report
+                        </a>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     ALTERNATIVE: CARD-STYLE LAYOUT
+     Use this if you prefer a card-based design
+     ============================================================ -->
+
+<!-- PARENT DASHBOARD CARD -->
+<div class="card mt-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="card-body text-white">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                <i class="fas fa-file-pdf" style="font-size: 48px; opacity: 0.8;"></i>
+            </div>
+            <div class="col-md-6">
+                <h5 class="card-title" style="color: white;">Download Your Report</h5>
+                <p class="card-text" style="margin: 0; opacity: 0.95;">Get a detailed PDF or Word document with your fees and children information</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <a href="{{ url_for('parent_report_pdf') }}" class="btn btn-light btn-sm mr-2">
+                    <i class="fas fa-download"></i> PDF
+                </a>
+                <a href="{{ url_for('parent_report_docx') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-download"></i> DOCX
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- STAFF DASHBOARD CARD -->
+<div class="card mt-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+    <div class="card-body text-white">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                <i class="fas fa-file-pdf" style="font-size: 48px; opacity: 0.8;"></i>
+            </div>
+            <div class="col-md-6">
+                <h5 class="card-title" style="color: white;">Staff Report</h5>
+                <p class="card-text" style="margin: 0; opacity: 0.95;">Generate a report of your assigned children and center details</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <a href="{{ url_for('staff_report_pdf') }}" class="btn btn-light btn-sm mr-2">
+                    <i class="fas fa-download"></i> PDF
+                </a>
+                <a href="{{ url_for('staff_report_docx') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-download"></i> DOCX
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ADMIN DASHBOARD CARD -->
+<div class="card mt-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);">
+    <div class="card-body text-white">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                <i class="fas fa-file-pdf" style="font-size: 48px; opacity: 0.8;"></i>
+            </div>
+            <div class="col-md-6">
+                <h5 class="card-title" style="color: white;">Complete System Report</h5>
+                <p class="card-text" style="margin: 0; opacity: 0.95;">Get a comprehensive report of all system data: centers, staff, parents, children and finances</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <a href="{{ url_for('admin_report_pdf') }}" class="btn btn-light btn-sm mr-2">
+                    <i class="fas fa-download"></i> PDF
+                </a>
+                <a href="{{ url_for('admin_report_docx') }}" class="btn btn-light btn-sm">
+                    <i class="fas fa-download"></i> DOCX
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ============================================================
+     DASHBOARD REPORT MODAL
+     Use this for a modal that shows report preview before download
+     ============================================================ -->
+
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-file-pdf"></i> Report Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="reportContent">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger" id="downloadPdfBtn">
+                    <i class="fas fa-file-pdf"></i> Download PDF
+                </button>
+                <button type="button" class="btn btn-primary" id="downloadDocxBtn">
+                    <i class="fas fa-file-word"></i> Download DOCX
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ============================================================
+     JAVASCRIPT FOR REPORT FUNCTIONALITY
+     Add this to your JavaScript file or template
+     ============================================================ -->
+
+<script>
+// Load report preview for parent dashboard
+function loadParentReportPreview() {
+    fetch('{{ url_for("api_parent_report_preview") }}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                let html = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Parent Information</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Name:</strong></td><td>${data.parent.name}</td></tr>
+                                <tr><td><strong>Email:</strong></td><td>${data.parent.email}</td></tr>
+                                <tr><td><strong>Phone:</strong></td><td>${data.parent.phone}</td></tr>
+                                <tr><td><strong>Center:</strong></td><td>${data.parent.center}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Summary</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Children:</strong></td><td>${data.summary.total_children}</td></tr>
+                                <tr><td><strong>Fee Records:</strong></td><td>${data.summary.total_fees_records}</td></tr>
+                                <tr><td><strong>Total Due:</strong></td><td>₹${data.summary.total_amount.toFixed(2)}</td></tr>
+                                <tr><td><strong>Total Paid:</strong></td><td>₹${data.summary.total_paid.toFixed(2)}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('reportContent').innerHTML = html;
+            }
+        });
+}
+
+// Load report preview for staff dashboard
+function loadStaffReportPreview() {
+    fetch('{{ url_for("api_staff_report_preview") }}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                let html = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Staff Information</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Name:</strong></td><td>${data.staff.name}</td></tr>
+                                <tr><td><strong>Email:</strong></td><td>${data.staff.email}</td></tr>
+                                <tr><td><strong>Role:</strong></td><td>${data.staff.role}</td></tr>
+                                <tr><td><strong>Center:</strong></td><td>${data.staff.center}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Summary</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Children in Center:</strong></td><td>${data.summary.total_children_in_center}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('reportContent').innerHTML = html;
+            }
+        });
+}
+
+// Load report preview for admin dashboard
+function loadAdminReportPreview() {
+    fetch('{{ url_for("api_admin_report_preview") }}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                let html = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>System Statistics</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Total Centers:</strong></td><td>${data.statistics.total_centers}</td></tr>
+                                <tr><td><strong>Total Staff:</strong></td><td>${data.statistics.total_staff}</td></tr>
+                                <tr><td><strong>Total Parents:</strong></td><td>${data.statistics.total_parents}</td></tr>
+                                <tr><td><strong>Total Children:</strong></td><td>${data.statistics.total_children}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Financial Summary</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Total Amount Due:</strong></td><td>₹${data.financial.total_amount.toFixed(2)}</td></tr>
+                                <tr><td><strong>Total Paid:</strong></td><td>₹${data.financial.total_paid.toFixed(2)}</td></tr>
+                                <tr><td><strong>Balance Due:</strong></td><td>₹${data.financial.total_balance.toFixed(2)}</td></tr>
+                                <tr><td><strong>Payment %:</strong></td><td>${data.financial.payment_percentage}%</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('reportContent').innerHTML = html;
+            }
+        });
+}
+
+// Button click handlers
+document.addEventListener('DOMContentLoaded', function() {
+    // Parent dashboard report buttons
+    const parentPdfBtn = document.querySelector('[href*="parent_report_pdf"]');
+    const parentDocxBtn = document.querySelector('[href*="parent_report_docx"]');
+    
+    // Staff dashboard report buttons
+    const staffPdfBtn = document.querySelector('[href*="staff_report_pdf"]');
+    const staffDocxBtn = document.querySelector('[href*="staff_report_docx"]');
+    
+    // Admin dashboard report buttons
+    const adminPdfBtn = document.querySelector('[href*="admin_report_pdf"]');
+    const adminDocxBtn = document.querySelector('[href*="admin_report_docx"]');
+});
+</script>
+
+
+<!-- ============================================================
+     INTEGRATION INSTRUCTIONS
+     ============================================================
+
+1. COPY dashboard_reports.py to your project root
+2. COPY dashboard_report_routes.py to your project root
+3. UPDATE app.py to include the routes:
+   
+   # At the top of app.py, add:
+   from dashboard_report_routes import *
+   
+4. UPDATE your dashboard templates (HTML files):
+   - dashboard_parent.html
+   - dashboard_staff.html
+   - dashboard_admin.html
+   
+   Copy the appropriate report section (from this file) 
+   and paste it at the end of each dashboard template
+   
+5. INSTALL required packages:
+   pip install python-docx
+
+6. RESTART your Flask application
+
+7. TEST the report generation by clicking the report buttons 
+   on each dashboard
+
+     ============================================================ -->

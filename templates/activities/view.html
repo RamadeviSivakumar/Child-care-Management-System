@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}View Activity - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card dashboard-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-clipboard-list me-2"></i>Activity Details
+                    </h4>
+                    <span class="badge bg-info">{{ activity.activity_date.strftime('%B %d, %Y') }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <div class="d-flex align-items-center mb-3">
+                                    <img src="{{ url_for('static', filename='uploads/children/' + activity.photo) }}" 
+                                         class="rounded-circle me-3" width="60" height="60"
+                                         onerror="this.src='https://via.placeholder.com/60'">
+                                    <div>
+                                        <h5 class="mb-0">{{ activity.child_name }}</h5>
+                                        <small class="text-muted">{{ activity.activity_date.strftime('%B %d, %Y') }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            {% if activity.staff_name %}
+                            <p class="text-muted mb-1"><i class="fas fa-user me-1"></i>Recorded by: {{ activity.staff_name }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row g-4">
+                        {% if activity.meal_plan %}
+                        <div class="col-12">
+                            <div class="detail-item">
+                                <h6><i class="fas fa-utensils text-warning me-2"></i>Meal Plan</h6>
+                                <p>{{ activity.meal_plan }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if activity.sleep_time %}
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <h6><i class="fas fa-bed text-primary me-2"></i>Sleep Time</h6>
+                                <p>{{ activity.sleep_time }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if activity.play_time %}
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <h6><i class="fas fa-gamepad text-success me-2"></i>Play Time</h6>
+                                <p>{{ activity.play_time }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if activity.learning_notes %}
+                        <div class="col-12">
+                            <div class="detail-item">
+                                <h6><i class="fas fa-book text-info me-2"></i>Learning Notes</h6>
+                                <p>{{ activity.learning_notes }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if activity.exercise_notes %}
+                        <div class="col-12">
+                            <div class="detail-item">
+                                <h6><i class="fas fa-running text-danger me-2"></i>Exercise Notes</h6>
+                                <p>{{ activity.exercise_notes }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if activity.health_notes %}
+                        <div class="col-12">
+                            <div class="detail-item">
+                                <h6><i class="fas fa-heartbeat text-danger me-2"></i>Health Notes</h6>
+                                <p>{{ activity.health_notes }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if activity.extra_notes %}
+                        <div class="col-12">
+                            <div class="detail-item">
+                                <h6><i class="fas fa-sticky-note text-secondary me-2"></i>Extra Notes</h6>
+                                <p>{{ activity.extra_notes }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('activities_list') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back
+                    </a>
+                    {% if session.role in ['admin', 'staff'] %}
+                    <a href="{{ url_for('edit_activity', activity_id=activity.activity_id) }}" class="btn btn-primary ms-2">
+                        <i class="fas fa-edit me-1"></i>Edit
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.detail-item {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+}
+.detail-item h6 {
+    color: #4e73df;
+    margin-bottom: 8px;
+}
+.detail-item p {
+    margin-bottom: 0;
+    color: #555;
+}
+</style>
+{% endblock %}

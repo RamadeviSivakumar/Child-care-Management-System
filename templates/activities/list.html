@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Activities - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">
+                <i class="fas fa-palette text-primary me-2"></i>Daily Activities
+            </h2>
+            <p class="text-muted mb-0">Track meals, sleep, play, and learning activities</p>
+        </div>
+        {% if session.role in ['admin', 'staff'] %}
+        <a href="{{ url_for('add_activity') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Activity
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Filters -->
+    <div class="card dashboard-card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" name="date" value="{{ date_filter }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Child</label>
+                    <select class="form-select" name="child_id">
+                        <option value="">All Children</option>
+                        {% for child in children %}
+                        <option value="{{ child.child_id }}" {{ 'selected' if child_id|int == child.child_id }}>{{ child.child_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-filter me-1"></i>Filter
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <a href="{{ url_for('activities_list') }}" class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-redo me-1"></i>Reset
+                    </a>
+                </div>
+                <div class="col-md-2 text-end">
+                    <label class="form-label">&nbsp;</label>
+                    <span class="text-muted d-block">Total: <strong>{{ total }}</strong></span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Activities Cards -->
+    <div class="row g-4">
+        {% for activity in activities %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card activity-card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <img src="{{ url_for('static', filename='uploads/children/' + activity.photo) }}" 
+                             class="rounded-circle me-2" width="35" height="35"
+                             onerror="this.src='https://via.placeholder.com/35'">
+                        <span class="fw-bold">{{ activity.child_name }}</span>
+                    </div>
+                    <span class="badge bg-info">{{ activity.activity_date.strftime('%b %d') }}</span>
+                </div>
+                <div class="card-body">
+                    {% if activity.meal_plan %}
+                    <div class="activity-item">
+                        <i class="fas fa-utensils text-warning"></i>
+                        <div>
+                            <small class="text-muted">Meals</small>
+                            <p class="mb-0">{{ activity.meal_plan[:80] }}...</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity.sleep_time %}
+                    <div class="activity-item">
+                        <i class="fas fa-bed text-primary"></i>
+                        <div>
+                            <small class="text-muted">Sleep</small>
+                            <p class="mb-0">{{ activity.sleep_time }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity.learning_notes %}
+                    <div class="activity-item">
+                        <i class="fas fa-book text-success"></i>
+                        <div>
+                            <small class="text-muted">Learning</small>
+                            <p class="mb-0">{{ activity.learning_notes[:80] }}...</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if activity.health_notes %}
+                    <div class="activity-item">
+                        <i class="fas fa-heartbeat text-danger"></i>
+                        <div>
+                            <small class="text-muted">Health</small>
+                            <p class="mb-0">{{ activity.health_notes[:80] }}...</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            {% if activity.staff_name %}
+                            <i class="fas fa-user me-1"></i>{{ activity.staff_name }}
+                            {% endif %}
+                        </small>
+                        <a href="{{ url_for('view_activity', activity_id=activity.activity_id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-palette fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No activities found</h5>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="mt-4">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {{ 'disabled' if page <= 1 }}">
+                    <a class="page-link" href="{{ url_for('activities_list', page=page-1, date=date_filter, child_id=child_id) }}">Previous</a>
+                </li>
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {{ 'active' if p == page }}">
+                    <a class="page-link" href="{{ url_for('activities_list', page=p, date=date_filter, child_id=child_id) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {{ 'disabled' if page >= total_pages }}">
+                    <a class="page-link" href="{{ url_for('activities_list', page=page+1, date=date_filter, child_id=child_id) }}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.activity-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+}
+.activity-card:hover {
+    transform: translateY(-3px);
+}
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+.activity-item:last-child {
+    border-bottom: none;
+}
+.activity-item i {
+    font-size: 18px;
+    width: 24px;
+    text-align: center;
+    margin-top: 2px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Child - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Edit Child Profile</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Child Name *</label>
+                                <input type="text" class="form-control" name="child_name" value="{{ child.child_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date of Birth *</label>
+                                <input type="date" class="form-control" name="dob" value="{{ child.dob }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Gender</label>
+                                <select class="form-select" name="gender">
+                                    <option value="Male" {{ 'selected' if child.gender == 'Male' }}>Male</option>
+                                    <option value="Female" {{ 'selected' if child.gender == 'Female' }}>Female</option>
+                                    <option value="Other" {{ 'selected' if child.gender == 'Other' }}>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Blood Group</label>
+                                <select class="form-select" name="blood_group">
+                                    <option value="" {{ 'selected' if not child.blood_group }}>Select</option>
+                                    <option value="A+" {{ 'selected' if child.blood_group == 'A+' }}>A+</option>
+                                    <option value="A-" {{ 'selected' if child.blood_group == 'A-' }}>A-</option>
+                                    <option value="B+" {{ 'selected' if child.blood_group == 'B+' }}>B+</option>
+                                    <option value="B-" {{ 'selected' if child.blood_group == 'B-' }}>B-</option>
+                                    <option value="AB+" {{ 'selected' if child.blood_group == 'AB+' }}>AB+</option>
+                                    <option value="AB-" {{ 'selected' if child.blood_group == 'AB-' }}>AB-</option>
+                                    <option value="O+" {{ 'selected' if child.blood_group == 'O+' }}>O+</option>
+                                    <option value="O-" {{ 'selected' if child.blood_group == 'O-' }}>O-</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Center *</label>
+                                <select class="form-select" name="center_id" required>
+                                    <option value="">Select Center</option>
+                                    {% for center in centers %}
+                                    <option value="{{ center.center_id }}" {{ 'selected' if child.center_id == center.center_id }}>{{ center.center_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Parent *</label>
+                                <select class="form-select" name="parent_id" required>
+                                    <option value="">Select Parent</option>
+                                    {% for parent in parents %}
+                                    <option value="{{ parent.parent_id }}" {{ 'selected' if child.parent_id == parent.parent_id }}>{{ parent.parent_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Plan Type *</label>
+                                <select class="form-select" name="plan_type" required>
+                                    <option value="">Select Plan</option>
+                                    {% for plan in plans %}
+                                    <option value="{{ plan.plan_type }}" {{ 'selected' if child.plan_type == plan.plan_type }}>{{ plan.plan_type }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Emergency Contact *</label>
+                                <input type="tel" class="form-control" name="emergency_contact" value="{{ child.emergency_contact }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Child Photo</label>
+                                <input type="file" class="form-control" name="photo" accept="image/*">
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" name="is_active" id="isActive" {{ 'checked' if child.is_active }}>
+                                    <label class="form-check-label" for="isActive">Active</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Allergies</label>
+                                <textarea class="form-control" name="allergies" rows="2">{{ child.allergies or '' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Medical Notes</label>
+                                <textarea class="form-control" name="medical_notes" rows="2">{{ child.medical_notes or '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Child
+                            </button>
+                            <a href="{{ url_for('children_list') }}" class="btn btn-secondary ms-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Add Fee - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Generate Fee</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row g-3">
+
+                            <!-- Child Select -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Select Child *</label>
+                                <select class="form-select" name="child_id" id="childSelect" required onchange="onChildChange()">
+                                    <option value="">Choose child...</option>
+                                    {% for child in children %}
+                                    <option value="{{ child.child_id }}"
+                                            data-plan="{{ child.plan_type }}"
+                                            data-parent="{{ child.parent_name }}"
+                                            data-email="{{ child.parent_email }}">
+                                        {{ child.child_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Parent Info (auto-filled) -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Parent Details</label>
+                                <div class="p-2 bg-light rounded border" id="parentInfo" style="min-height:38px;">
+                                    <span class="text-muted small">Select a child to see parent info</span>
+                                </div>
+                            </div>
+
+                            <!-- Plan Info (auto-filled) -->
+                            <div class="col-12">
+                                <div class="alert alert-primary py-2 mb-0 d-none" id="planInfo">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Plan: <strong id="planName">-</strong> &nbsp;|&nbsp;
+                                    Monthly Fee: <strong>₹<span id="planFee">0</span></strong>
+                                    <span id="transportRow" class="d-none"> &nbsp;|&nbsp; Transport: <strong>₹<span id="planTransport">0</span></strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Fee Month & Year -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Fee Month *</label>
+                                <select class="form-select" name="fee_month" required>
+                                    {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+                                    <option value="{{ m }}" {{ 'selected' if m == now.strftime('%B') }}>{{ m }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Fee Year *</label>
+                                <input type="number" class="form-control" name="fee_year" value="{{ now.year }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Due Date *</label>
+                                <input type="date" class="form-control" name="due_date" id="dueDate" required>
+                            </div>
+
+                            <!-- Fees -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Basic Fees (₹) *</label>
+                                <input type="number" class="form-control" name="basic_fees" id="basicFees" step="0.01" required oninput="calculateTotal()">
+                                <small class="text-muted">Auto-filled from plan. You can edit.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Other Charges (₹)</label>
+                                <input type="number" class="form-control" name="other_charges" id="otherCharges" step="0.01" value="0" oninput="calculateTotal()">
+                                <small class="text-muted">Transport, meals, activities, etc.</small>
+                            </div>
+
+                            <!-- Total -->
+                            <div class="col-12">
+                                <div class="alert alert-success">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-rupee-sign me-2"></i>
+                                            <strong>Total Amount:</strong>
+                                        </div>
+                                        <h4 class="mb-0 text-success">₹<span id="totalAmount">0.00</span></h4>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Generate Fee
+                            </button>
+                            <a href="{{ url_for('fees_list') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Fee structures from backend
+const feeStructures = {{ fee_structures | tojson }};
+
+function onChildChange() {
+    const sel = document.getElementById('childSelect');
+    const opt = sel.options[sel.selectedIndex];
+
+    if (!opt.value) {
+        document.getElementById('parentInfo').innerHTML = '<span class="text-muted small">Select a child to see parent info</span>';
+        document.getElementById('planInfo').classList.add('d-none');
+        document.getElementById('basicFees').value = '';
+        calculateTotal();
+        return;
+    }
+
+    const plan   = opt.dataset.plan;
+    const parent = opt.dataset.parent;
+    const email  = opt.dataset.email;
+
+    // Show parent info
+    document.getElementById('parentInfo').innerHTML =
+        `<i class="fas fa-user text-primary me-1"></i> <strong>${parent}</strong>
+         <br><small class="text-muted"><i class="fas fa-envelope me-1"></i>${email}</small>`;
+
+    // Auto-fill fees from plan
+    if (feeStructures[plan]) {
+        const fs = feeStructures[plan];
+        document.getElementById('basicFees').value    = fs.monthly_fee;
+        document.getElementById('otherCharges').value = fs.transport_fee || 0;
+        document.getElementById('planName').textContent = plan;
+        document.getElementById('planFee').textContent  = parseFloat(fs.monthly_fee).toFixed(2);
+
+        if (fs.transport_fee && fs.transport_fee > 0) {
+            document.getElementById('planTransport').textContent = parseFloat(fs.transport_fee).toFixed(2);
+            document.getElementById('transportRow').classList.remove('d-none');
+        } else {
+            document.getElementById('transportRow').classList.add('d-none');
+        }
+        document.getElementById('planInfo').classList.remove('d-none');
+    } else {
+        document.getElementById('basicFees').value = '';
+        document.getElementById('planInfo').classList.add('d-none');
+    }
+
+    // Set default due date to end of current month
+    const today = new Date();
+    const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    document.getElementById('dueDate').value = lastDay.toISOString().split('T')[0];
+
+    calculateTotal();
+}
+
+function calculateTotal() {
+    const basic = parseFloat(document.getElementById('basicFees').value) || 0;
+    const other = parseFloat(document.getElementById('otherCharges').value) || 0;
+    document.getElementById('totalAmount').textContent = (basic + other).toFixed(2);
+}
+</script>
+{% endblock %}

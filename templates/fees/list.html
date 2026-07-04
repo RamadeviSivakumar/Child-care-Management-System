@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Fees Report - Child Care Management{% endblock %}
+
+{% block content %}
+<style>
+    .fees-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; border-radius: 12px; margin-bottom: 2rem; }
+    .fees-header h1 { margin: 0; font-size: 28px; font-weight: 700; }
+    .fees-header p { margin: 0.5rem 0 0 0; opacity: 0.9; }
+    
+    .stat-card { background: white; border: 0.5px solid #e0e0e0; border-radius: 10px; padding: 1.5rem; text-align: center; transition: all 0.3s ease; }
+    .stat-card:hover { box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15); transform: translateY(-2px); }
+    .stat-number { font-size: 28px; font-weight: 700; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-label { font-size: 13px; color: #666; margin-top: 0.5rem; }
+    .stat-amount { font-size: 18px; font-weight: 600; color: #667eea; margin-top: 0.5rem; }
+    
+    .filter-card { background: white; border: 0.5px solid #e0e0e0; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .filter-card .form-select, .filter-card input { border: 0.5px solid #ddd; border-radius: 6px; }
+    .filter-card .form-select:focus, .filter-card input:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+    
+    .table-container { background: white; border: 0.5px solid #e0e0e0; border-radius: 10px; overflow: hidden; }
+    .fees-table { width: 100%; border-collapse: collapse; }
+    .fees-table thead { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .fees-table th { padding: 14px 12px; font-size: 13px; font-weight: 600; text-align: left; }
+    .fees-table td { padding: 14px 12px; border-bottom: 0.5px solid #f0f0f0; font-size: 13px; }
+    .fees-table tbody tr:hover { background: #f8f9ff; }
+    
+    .badge-paid { background: #E8F5E9; color: #2E7D32; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+    .badge-partial { background: #FFF3E0; color: #E65100; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+    .badge-pending { background: #FCE4EC; color: #C2185B; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+    .badge-overdue { background: #FFEBEE; color: #B71C1C; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+    
+    .amount-highlight { font-weight: 600; font-size: 14px; }
+    .amount-paid { color: #2E7D32; }
+    .amount-balance { color: #C62828; }
+    .amount-total { color: #667eea; }
+    
+    .btn-action { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+    .btn-export { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; }
+    .btn-export:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+    
+    .table-title { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+    .table-title i { color: #667eea; }
+</style>
+
+<div class="container-fluid" style="padding: 2rem;">
+    <!-- Header -->
+    <div class="fees-header">
+        <h1><i class="fas fa-receipt me-2"></i>Fees Report</h1>
+        <p>Professional fees payment tracking and collection analytics</p>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row g-3 mb-4">
+        {% set total_collected = 0 %}
+        {% set total_outstanding = 0 %}
+        {% set collection_rate = 0 %}
+        {% set paid_count = 0 %}
+        
+        {% for stat in summary %}
+            {% if stat.status == 'Paid' %}
+                {% set total_collected = stat.amount %}
+                {% set paid_count = stat.count %}
+            {% endif %}
+            {% if stat.status in ['Pending', 'Overdue', 'Partial'] %}
+                {% set total_outstanding = total_outstanding + stat.amount %}
+            {% endif %}
+        {% endfor %}
+        
+        {% set grand_total = total_collected + total_outstanding %}
+        {% if grand_total > 0 %}
+            {% set collection_rate = ((total_collected / grand_total) * 100)|round(1) %}
+        {% endif %}
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number">₹{{ "{:,.0f}".format(total_collected) }}</div>
+                <div class="stat-label">Total Collected</div>
+                <div style="font-size: 12px; color: #2E7D32; margin-top: 0.5rem;">{{ paid_count }} payments</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number">₹{{ "{:,.0f}".format(total_outstanding) }}</div>
+                <div class="stat-label">Outstanding</div>
+                <div style="font-size: 12px; color: #C62828; margin-top: 0.5rem;">Pending collection</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ collection_rate }}%</div>
+                <div class="stat-label">Collection Rate</div>
+                <div style="font-size: 12px; color: #667eea; margin-top: 0.5rem;">of total fees</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ total }}</div>
+                <div class="stat-label">Total Records</div>
+                <div style="font-size: 12px; color: #666; margin-top: 0.5rem;">in current filter</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-card">
+        <form method="GET" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label" style="font-size: 12px; font-weight: 500; color: #666;">Status</label>
+                <select class="form-select form-select-sm" name="status">
+                    <option value="">All Status</option>
+                    <option value="Pending" {{ 'selected' if status_filter == 'Pending' }}>Pending</option>
+                    <option value="Paid" {{ 'selected' if status_filter == 'Paid' }}>Paid</option>
+                    <option value="Overdue" {{ 'selected' if status_filter == 'Overdue' }}>Overdue</option>
+                    <option value="Partial" {{ 'selected' if status_filter == 'Partial' }}>Partial</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" style="font-size: 12px; font-weight: 500; color: #666;">Month</label>
+                <select class="form-select form-select-sm" name="month">
+                    <option value="">All Months</option>
+                    {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+                    <option value="{{ m }}" {{ 'selected' if month_filter == m }}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" style="font-size: 12px; font-weight: 500; color: #666;">Child</label>
+                <select class="form-select form-select-sm" name="child_id">
+                    <option value="">All Children</option>
+                    {% for child in children %}
+                    <option value="{{ child.child_id }}" {{ 'selected' if child_id|int == child.child_id }}>{{ child.child_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2" style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary w-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                    <i class="fas fa-filter me-1"></i>Filter
+                </button>
+            </div>
+            <div class="col-md-3 text-end" style="display: flex; align-items: flex-end; justify-content: flex-end; gap: 1rem;">
+                {% if session.role == 'admin' %}
+                <a href="{{ url_for('add_fee') }}" class="btn btn-sm btn-primary" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                    <i class="fas fa-plus me-1"></i>Add Fee
+                </a>
+                {% endif %}
+                <a href="{{ url_for('export_fees_pdf') }}" class="btn btn-sm btn-export">
+                    <i class="fas fa-download me-1"></i>PDF Report
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Fees Table -->
+    <div class="table-container">
+        <div style="padding: 1.5rem;">
+            <div class="table-title">
+                <i class="fas fa-table"></i>Fee Records
+            </div>
+            <div class="table-responsive">
+                <table class="fees-table">
+                    <thead>
+                        <tr>
+                            <th>Child Name</th>
+                            <th>Parent Name</th>
+                            <th>Period</th>
+                            <th>Total Fee</th>
+                            <th>Amount Paid</th>
+                            <th>Balance Due</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fee in fees %}
+                        <tr>
+                            <td><strong>{{ fee.child_name }}</strong></td>
+                            <td>{{ fee.parent_name }}</td>
+                            <td>{{ fee.fee_month }} {{ fee.fee_year }}</td>
+                            <td><span class="amount-highlight amount-total">₹{{ "{:,.2f}".format(fee.total_amount) }}</span></td>
+                            <td><span class="amount-highlight amount-paid">₹{{ "{:,.2f}".format(fee.amount_paid) }}</span></td>
+                            <td><span class="amount-highlight amount-balance">₹{{ "{:,.2f}".format(fee.balance_due) }}</span></td>
+                            <td>{{ fee.due_date.strftime('%d %b %Y') }}</td>
+                            <td>
+                                {% if fee.status == 'Paid' %}
+                                    <span class="badge-paid">✓ Paid</span>
+                                {% elif fee.status == 'Partial' %}
+                                    <span class="badge-partial">⚬ Partial</span>
+                                {% elif fee.status == 'Overdue' %}
+                                    <span class="badge-overdue">! Overdue</span>
+                                {% else %}
+                                    <span class="badge-pending">⏱ Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if fee.balance_due > 0 %}
+                                <a href="{{ url_for('pay_fee', fee_id=fee.fee_id) }}" class="btn btn-action" style="background: #667eea; color: white; text-decoration: none;">
+                                    Pay Now
+                                </a>
+                                {% else %}
+                                <span style="color: #2E7D32; font-weight: 500;">Completed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 3rem 1rem; color: #999;">
+                                <i class="fas fa-inbox fa-3x mb-3" style="display: block; margin-bottom: 1rem; color: #ddd;"></i>
+                                <p>No fee records found</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if total_pages > 1 %}
+        <div style="padding: 1rem; border-top: 0.5px solid #e0e0e0; text-align: center;">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center mb-0" style="gap: 0.5rem;">
+                    <li class="page-item {{ 'disabled' if page <= 1 }}">
+                        <a class="page-link" href="{{ url_for('fees_list', page=page-1, status=status_filter, month=month_filter, child_id=child_id) }}" style="border-radius: 6px;">Previous</a>
+                    </li>
+                    {% for p in range(start_page, end_page) %}         
+                   <li class="page-item {{ 'active' if p == page }}">
+                        <a class="page-link" href="{{ url_for('fees_list', page=p, status=status_filter, month=month_filter, child_id=child_id) }}" style="border-radius: 6px;">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+                    <li class="page-item {{ 'disabled' if page >= total_pages }}">
+                        <a class="page-link" href="{{ url_for('fees_list', page=page+1, status=status_filter, month=month_filter, child_id=child_id) }}" style="border-radius: 6px;">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const table = document.querySelector('.fees-table tbody');
+        if (table) {
+            const rows = table.querySelectorAll('tr');
+            rows.forEach((row, index) => {
+                if (index % 2 === 0) {
+                    row.style.backgroundColor = '#fafbff';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

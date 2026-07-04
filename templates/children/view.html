@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}{{ child.child_name }} - Child Profile{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Profile Header -->
+    <div class="card dashboard-card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <img src="{{ url_for('static', filename='uploads/children/' + child.photo) }}" 
+                         class="rounded-circle border" width="120" height="120"
+                         onerror="this.src='https://via.placeholder.com/120'">
+                </div>
+                <div class="col-md-7">
+                    <h3>{{ child.child_name }}</h3>
+                    <p class="text-muted mb-2">
+                        <span class="badge bg-primary">{{ child.plan_type }}</span>
+                        {% if child.blood_group %}
+                        <span class="badge bg-danger">{{ child.blood_group }}</span>
+                        {% endif %}
+                        <span class="badge bg-info">{{ child.gender }}</span>
+                    </p>
+                    <p class="mb-1"><i class="fas fa-birthday-cake me-2 text-primary"></i>{{ child.dob.strftime('%B %d, %Y') }}</p>
+                    <p class="mb-1"><i class="fas fa-calendar-check me-2 text-success"></i>Admitted: {{ child.admission_date.strftime('%B %d, %Y') }}</p>
+                    <p class="mb-0"><i class="fas fa-building me-2 text-warning"></i>{{ child.center_name or 'N/A' }}</p>
+                </div>
+                <div class="col-md-3 text-md-end">
+                    {% if session.role in ['admin', 'staff'] %}
+                    <a href="{{ url_for('edit_child', child_id=child.child_id) }}" class="btn btn-outline-primary mb-2">
+                        <i class="fas fa-edit me-1"></i>Edit Profile
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('attendance_list') }}?child_id={{ child.child_id }}" class="btn btn-outline-success mb-2">
+                        <i class="fas fa-clipboard-check me-1"></i>Attendance
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Parent Info -->
+        <div class="col-lg-4">
+            <div class="card dashboard-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-friends me-2"></i>Parent Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong><i class="fas fa-user me-2"></i>Name:</strong> {{ child.parent_name }}</p>
+                    <p><strong><i class="fas fa-envelope me-2"></i>Email:</strong> {{ child.parent_email }}</p>
+                    <p><strong><i class="fas fa-phone me-2"></i>Phone:</strong> {{ child.phone_number }}</p>
+                    <p><strong><i class="fas fa-map-marker-alt me-2"></i>Address:</strong> {{ child.address or 'N/A' }}</p>
+                    <p><strong><i class="fas fa-phone-alt me-2"></i>Emergency:</strong> {{ child.emergency_contact }}</p>
+                </div>
+            </div>
+
+            <!-- Medical Info -->
+            <div class="card dashboard-card mt-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-heartbeat me-2"></i>Medical Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Allergies:</strong> {{ child.allergies or 'None' }}</p>
+                    <p><strong>Medical Notes:</strong> {{ child.medical_notes or 'None' }}</p>
+                    <p><strong>Blood Group:</strong> {{ child.blood_group or 'Not specified' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance -->
+        <div class="col-lg-8">
+            <div class="card dashboard-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Recent Attendance</h5>
+                    <a href="{{ url_for('attendance_report') }}?child_id={{ child.child_id }}" class="btn btn-sm btn-outline-primary">View Report</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Check In</th>
+                                    <th>Check Out</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for att in attendance %}
+                                <tr>
+                                    <td>{{ att.date.strftime('%b %d, %Y') }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if att.status == 'Present' else 'danger' if att.status == 'Absent' else 'warning' }}">
+                                            {{ att.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ att.check_in_time or '-' }}</td>
+                                    <td>{{ att.check_out_time or '-' }}</td>
+                                    <td>{{ att.notes or '-' }}</td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="5" class="text-center py-4 text-muted">No attendance records</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activities -->
+            <div class="card dashboard-card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-palette me-2"></i>Recent Activities</h5>
+                    <a href="{{ url_for('activities_list') }}?child_id={{ child.child_id }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="activity-timeline">
+                        {% for activity in activities %}
+                        <div class="timeline-item">
+                            <div class="timeline-icon bg-info">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>{{ activity.activity_date.strftime('%b %d, %Y') }}</h6>
+                                <p class="mb-1"><strong>Meals:</strong> {{ activity.meal_plan or 'N/A' }}</p>
+                                <p class="mb-1"><strong>Learning:</strong> {{ activity.learning_notes or 'N/A' }}</p>
+                                <p class="mb-0"><strong>Health:</strong> {{ activity.health_notes or 'N/A' }}</p>
+                                {% if activity.staff_name %}
+                                <small class="text-muted"><i class="fas fa-user me-1"></i>{{ activity.staff_name }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-inbox fa-2x mb-2"></i>
+                            <p>No activity records</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fees -->
+            <div class="card dashboard-card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-rupee-sign me-2"></i>Fee Status</h5>
+                    <a href="{{ url_for('fees_list') }}?child_id={{ child.child_id }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Total</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fee in fees %}
+                                <tr>
+                                    <td>{{ fee.fee_month }} {{ fee.fee_year }}</td>
+                                    <td>₹{{ fee.total_amount }}</td>
+                                    <td>₹{{ fee.amount_paid }}</td>
+                                    <td>₹{{ fee.balance_due }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if fee.status == 'Paid' else 'danger' if fee.status == 'Overdue' else 'warning' if fee.status == 'Partial' else 'info' }}">
+                                            {{ fee.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="5" class="text-center py-4 text-muted">No fee records</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

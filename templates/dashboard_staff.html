@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Dashboard - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">
+                <i class="fas fa-tachometer-alt text-success me-2"></i>Staff Dashboard
+            </h2>
+            <p class="text-muted mb-0">Welcome back, {{ session.name }}!</p>
+        </div>
+        <div>
+            <span class="badge bg-light text-dark border">
+                <i class="far fa-calendar-alt me-1"></i>{{ now.strftime('%B %d, %Y') }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card dashboard-card border-start border-4 border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Today's Attendance</h6>
+                            <h3>{{ today_attendance }}</h3>
+                        </div>
+                        <div class="icon-box bg-primary-light">
+                            <i class="fas fa-clipboard-check text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card dashboard-card border-start border-4 border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Assigned Children</h6>
+                            <h3>{{ assigned_children }}</h3>
+                        </div>
+                        <div class="icon-box bg-success-light">
+                            <i class="fas fa-child text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card dashboard-card border-start border-4 border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Pending Pickups</h6>
+                            <h3>{{ pending_pickups }}</h3>
+                        </div>
+                        <div class="icon-box bg-warning-light">
+                            <i class="fas fa-shield-alt text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{{ url_for('mark_attendance') }}" class="btn btn-primary w-100 py-3">
+                                <i class="fas fa-clipboard-check fa-2x mb-2 d-block"></i>
+                                Mark Attendance
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('add_activity') }}" class="btn btn-success w-100 py-3">
+                                <i class="fas fa-plus-circle fa-2x mb-2 d-block"></i>
+                                Add Activity
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('pickup_list') }}" class="btn btn-warning w-100 py-3">
+                                <i class="fas fa-shield-alt fa-2x mb-2 d-block"></i>
+                                Verify Pickup
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <!-- Generate OTP Button → opens modal -->
+                            <button type="button" class="btn btn-danger w-100 py-3" data-bs-toggle="modal" data-bs-target="#otpModal">
+                                <i class="fas fa-key fa-2x mb-2 d-block"></i>
+                                Generate OTP
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Children List -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card dashboard-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-child me-2"></i>Children in Your Center</h5>
+                    <a href="{{ url_for('children_list') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>Name</th>
+                                    <th>Parent</th>
+                                    <th>Contact</th>
+                                    <th>Plan</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for child in children %}
+                                <tr>
+                                    <td>
+                                        <img src="{{ url_for('static', filename='uploads/children/' + child.photo) }}" 
+                                             class="rounded-circle" width="40" height="40"
+                                             onerror="this.src='https://via.placeholder.com/40'">
+                                    </td>
+                                    <td>{{ child.child_name }}</td>
+                                    <td>{{ child.parent_name }}</td>
+                                    <td>{{ child.phone_number }}</td>
+                                    <td><span class="badge bg-info">{{ child.plan_type }}</span></td>
+                                    <td>
+                                        <a href="{{ url_for('view_child', child_id=child.child_id) }}" 
+                                           class="btn btn-sm btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('generate_pickup_otp', child_id=child.child_id) }}" 
+                                           class="btn btn-sm btn-outline-danger" title="Generate OTP"
+                                           onclick="return confirm('Generate pickup OTP for {{ child.child_name }}? OTP will be sent to parent email.')">
+                                            <i class="fas fa-key"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">No children assigned</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Activities</h5>
+                </div>
+                <div class="card-body">
+                    <div class="activity-timeline">
+                        {% for activity in recent_activities %}
+                        <div class="timeline-item">
+                            <div class="timeline-icon bg-success">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6>{{ activity.child_name }}</h6>
+                                <p class="mb-1 small">{{ activity.learning_notes[:50] }}...</p>
+                                <small class="text-muted">{{ activity.created_at.strftime('%b %d, %I:%M %p') }}</small>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-inbox fa-2x mb-2"></i>
+                            <p>No recent activities</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Generate OTP Modal -->
+<div class="modal fade" id="otpModal" tabindex="-1" aria-labelledby="otpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="otpModalLabel">
+                    <i class="fas fa-key me-2"></i>Generate Pickup OTP
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                {% if children %}
+                <p class="text-muted mb-3">Select a child to generate a pickup OTP. The OTP will be sent to the parent's email automatically.</p>
+                <div class="list-group">
+                    {% for child in children %}
+                    <a href="{{ url_for('generate_pickup_otp', child_id=child.child_id) }}"
+                       class="list-group-item list-group-item-action d-flex align-items-center gap-3"
+                       onclick="return confirm('Generate pickup OTP for {{ child.child_name }}? OTP will be sent to parent email.')">
+                        <img src="{{ url_for('static', filename='uploads/children/' + child.photo) }}"
+                             class="rounded-circle" width="45" height="45"
+                             onerror="this.src='https://via.placeholder.com/45'">
+                        <div>
+                            <div class="fw-semibold">{{ child.child_name }}</div>
+                            <small class="text-muted">
+                                <i class="fas fa-user me-1"></i>{{ child.parent_name }}
+                                &nbsp;|&nbsp;
+                                <i class="fas fa-phone me-1"></i>{{ child.phone_number }}
+                            </small>
+                        </div>
+                        <span class="ms-auto">
+                            <i class="fas fa-key text-danger"></i>
+                        </span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="fas fa-child fa-3x mb-3"></i>
+                    <p>No children assigned to your center.</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

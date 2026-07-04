@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Receipt - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card receipt-card">
+                <div class="receipt-header text-center">
+                    <div class="receipt-logo">
+                        <i class="fas fa-baby"></i>
+                    </div>
+                    <h4>Child Care Management</h4>
+                    <p class="text-muted mb-0">Payment Receipt</p>
+                </div>
+
+                <div class="receipt-body">
+                    <div class="receipt-row">
+                        <span class="label">Receipt ID:</span>
+                        <span class="value fw-bold">{{ payment.receipt_id }}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Date:</span>
+                        <span class="value">{{ payment.payment_date.strftime('%B %d, %Y %I:%M %p') }}</span>
+                    </div>
+                    <hr>
+                    <div class="receipt-row">
+                        <span class="label">Child Name:</span>
+                        <span class="value">{{ payment.child_name }}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Parent Name:</span>
+                        <span class="value">{{ payment.parent_name }}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Fee Period:</span>
+                        <span class="value">{{ payment.fee_month }} {{ payment.fee_year }}</span>
+                    </div>
+                    <hr>
+                    <div class="receipt-row">
+                        <span class="label">Amount Paid:</span>
+                        <span class="value amount">₹{{ payment.amount }}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Payment Method:</span>
+                        <span class="value">{{ payment.payment_method }}</span>
+                    </div>
+                    {% if payment.transaction_id %}
+                    <div class="receipt-row">
+                        <span class="label">Transaction ID:</span>
+                        <span class="value">{{ payment.transaction_id }}</span>
+                    </div>
+                    {% endif %}
+                    <hr>
+                    <div class="text-center">
+                        <p class="text-muted mb-0">Thank you for your payment!</p>
+                        <small class="text-muted">This is a computer-generated receipt.</small>
+                    </div>
+                </div>
+
+                <div class="receipt-footer">
+                    <button class="btn btn-primary w-100" onclick="window.print()">
+                        <i class="fas fa-print me-2"></i>Print Receipt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.receipt-card {
+    border: 2px dashed #ccc;
+    border-radius: 15px;
+    overflow: hidden;
+}
+.receipt-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+}
+.receipt-logo {
+    width: 60px;
+    height: 60px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+.receipt-logo i {
+    font-size: 28px;
+    color: #667eea;
+}
+.receipt-body {
+    padding: 30px;
+}
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+}
+.receipt-row .label {
+    color: #666;
+}
+.receipt-row .amount {
+    font-size: 1.5rem;
+    color: #1cc88a;
+}
+.receipt-footer {
+    padding: 20px 30px;
+    background: #f8f9fa;
+}
+@media print {
+    .sidebar, .top-navbar, .receipt-footer, .footer {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+    }
+}
+</style>
+{% endblock %}

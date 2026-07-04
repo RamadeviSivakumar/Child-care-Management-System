@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Centers - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">
+                <i class="fas fa-building text-primary me-2"></i>Manage Centers
+            </h2>
+            <p class="text-muted mb-0">View and manage child care centers</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCenterModal">
+            <i class="fas fa-plus me-2"></i>Add Center
+        </button>
+    </div>
+
+    <div class="row g-4">
+        {% for center in centers %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card center-card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-building me-2"></i>{{ center.center_name }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="center-info">
+                        <p><i class="fas fa-map-marker-alt text-danger me-2"></i><strong>Location:</strong> {{ center.location }}</p>
+                        <p><i class="fas fa-phone text-success me-2"></i><strong>Contact:</strong> {{ center.contact_number }}</p>
+                        <p><i class="fas fa-envelope text-info me-2"></i><strong>Email:</strong> {{ center.email }}</p>
+                        <p><i class="fas fa-users text-warning me-2"></i><strong>Capacity:</strong> {{ center.capacity }} children</p>
+                        <p><i class="fas fa-user-tie text-primary me-2"></i><strong>Manager:</strong> {{ center.manager_name }}</p>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-success">{{ child_counts.get(center.center_id, 0) }} Active Children</span>
+                            <span class="text-muted small">ID: {{ center.center_id }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No centers found</h5>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Add Center Modal -->
+<div class="modal fade" id="addCenterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Add New Center</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_center') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Center ID *</label>
+                        <input type="text" class="form-control" name="center_id" placeholder="e.g., CC-006" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Center Name *</label>
+                        <input type="text" class="form-control" name="center_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location *</label>
+                        <input type="text" class="form-control" name="location" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contact Number *</label>
+                        <input type="tel" class="form-control" name="contact_number" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Capacity *</label>
+                        <input type="number" class="form-control" name="capacity" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Manager Name *</label>
+                        <input type="text" class="form-control" name="manager_name" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save Center</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.center-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+}
+.center-card:hover {
+    transform: translateY(-5px);
+}
+.center-card .card-header {
+    border-radius: 15px 15px 0 0;
+}
+.center-info p {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+</style>
+{% endblock %}

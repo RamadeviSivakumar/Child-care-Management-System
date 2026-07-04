@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Pickup Verification - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">
+                <i class="fas fa-shield-alt text-primary me-2"></i>Pickup Verification
+            </h2>
+            <p class="text-muted mb-0">Secure OTP-based child pickup system</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if session.role in ['admin', 'staff'] %}
+            <a href="{{ url_for('children_list') }}" class="btn btn-success">
+                <i class="fas fa-key me-2"></i>Generate OTP
+            </a>
+            {% endif %}
+            <a href="{{ url_for('pickup_logs') }}" class="btn btn-outline-info">
+                <i class="fas fa-history me-2"></i>View Logs
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card dashboard-card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <select class="form-select" name="status">
+                        <option value="">All Status</option>
+                        <option value="Pending" {{ 'selected' if status_filter == 'Pending' }}>Pending</option>
+                        <option value="Verified" {{ 'selected' if status_filter == 'Verified' }}>Verified</option>
+                        <option value="Expired" {{ 'selected' if status_filter == 'Expired' }}>Expired</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-filter me-1"></i>Filter
+                    </button>
+                </div>
+                <div class="col-md-3 text-end">
+                    <span class="text-muted">Total: <strong>{{ total }}</strong> requests</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Pickup Cards -->
+    <div class="row g-4">
+        {% for pickup in pickups %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card pickup-card h-100 border-{{ 'warning' if pickup.status == 'Pending' else 'success' if pickup.status == 'Verified' else 'secondary' }}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <img src="{{ url_for('static', filename='uploads/children/' + pickup.photo) }}" 
+                             class="rounded-circle me-2" width="40" height="40"
+                             onerror="this.src='https://via.placeholder.com/40'">
+                        <span class="fw-bold">{{ pickup.child_name }}</span>
+                    </div>
+                    <span class="badge bg-{{ 'warning' if pickup.status == 'Pending' else 'success' if pickup.status == 'Verified' else 'secondary' }}">
+                        {{ pickup.status }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="pickup-info">
+                        <p><i class="fas fa-user text-primary me-2"></i><strong>Parent:</strong> {{ pickup.parent_name }}</p>
+                        <p><i class="fas fa-envelope text-info me-2"></i><strong>Email:</strong> {{ pickup.parent_email }}</p>
+                        <p><i class="fas fa-phone text-success me-2"></i><strong>Phone:</strong> {{ pickup.phone_number }}</p>
+                        <hr>
+                        {% if pickup.status == 'Pending' %}
+                        <div class="otp-section text-center">
+                            <small class="text-muted">OTP Code</small>
+                            <h2 class="otp-code">{{ pickup.otp_code }}</h2>
+                            <small class="text-muted">
+                                <i class="far fa-clock me-1"></i>
+                                Expires: {{ pickup.expiry_time.strftime('%I:%M %p') }}
+                            </small>
+                        </div>
+                        {% elif pickup.status == 'Verified' %}
+                        <div class="verified-section text-center">
+                            <i class="fas fa-check-circle fa-3x text-success mb-2"></i>
+                            <p class="mb-1"><strong>Verified By:</strong> {{ pickup.verified_by_name or 'Staff' }}</p>
+                            <p class="mb-0"><strong>Pickup Time:</strong> {{ pickup.pickup_time.strftime('%I:%M %p') }}</p>
+                        </div>
+                        {% else %}
+                        <div class="expired-section text-center">
+                            <i class="fas fa-times-circle fa-3x text-secondary mb-2"></i>
+                            <p class="text-muted">This request has expired</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    {% if pickup.status == 'Pending' %}
+                    <form method="POST" action="{{ url_for('verify_pickup', pickup_id=pickup.pickup_id) }}">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="otp" placeholder="Enter OTP" maxlength="6" required>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check me-1"></i>Verify
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+                    <small class="text-muted d-block mt-2">
+                        <i class="far fa-clock me-1"></i>Generated: {{ pickup.generated_time.strftime('%b %d, %I:%M %p') }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-shield-alt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No pickup requests found</h5>
+                    {% if session.role in ['admin', 'staff'] %}
+                    <p class="text-muted">Generate OTP from the children list</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="mt-4">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {{ 'disabled' if page <= 1 }}">
+                    <a class="page-link" href="{{ url_for('pickup_list', page=page-1, status=status_filter) }}">Previous</a>
+                </li>
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {{ 'active' if p == page }}">
+                    <a class="page-link" href="{{ url_for('pickup_list', page=p, status=status_filter) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {{ 'disabled' if page >= total_pages }}">
+                    <a class="page-link" href="{{ url_for('pickup_list', page=page+1, status=status_filter) }}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.pickup-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+}
+.pickup-card:hover {
+    transform: translateY(-3px);
+}
+.pickup-info p {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+.otp-code {
+    font-family: 'Courier New', monospace;
+    letter-spacing: 8px;
+    color: #e74a3b;
+    margin: 10px 0;
+}
+.verified-section, .expired-section {
+    padding: 20px;
+}
+</style>
+{% endblock %}

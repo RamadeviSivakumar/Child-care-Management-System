@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register – Little Stars Child Care</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#F0F4FF;--white:#FFFFFF;--off-white:#F8FAFF;
+    --blue:#2563EB;--blue-dark:#1D4ED8;--blue-deep:#1E3A8A;
+    --blue-light:#DBEAFE;--sky:#38BDF8;--sky-light:#E0F2FE;
+    --indigo:#6366F1;--indigo-light:#EEF2FF;
+    --peach:#FB923C;--peach-light:#FFF0E6;
+    --charcoal:#0F172A;--slate:#475569;--gray:#94A3B8;
+    --border:#CBD5E1;--border-light:#E2E8F0;
+    --danger:#DC2626;--success:#16A34A;
+    --font-d:'Playfair Display',Georgia,serif;
+    --font-b:'DM Sans',system-ui,sans-serif;
+    --r-sm:6px;--r-md:10px;--r-lg:16px;--r-xl:24px;
+  }
+  body{font-family:var(--font-b);background:var(--bg);color:var(--charcoal);min-height:100vh;display:flex}
+
+  /* LEFT */
+  .left{width:400px;flex-shrink:0;background:var(--blue-deep);padding:44px 40px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:44px;text-decoration:none}
+  .brand-icon{width:38px;height:38px;background:var(--blue-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .brand-name{font-family:var(--font-d);font-size:19px;font-weight:600;color:#fff}
+  .left h2{font-family:var(--font-d);font-size:28px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:12px}
+  .left-sub{font-size:14px;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:36px}
+  .benefits{list-style:none;margin-bottom:36px}
+  .benefit{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .benefit-icon{width:30px;height:30px;border-radius:var(--r-sm);background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px}
+  .benefit-text strong{display:block;font-size:13px;font-weight:600;color:#fff;margin-bottom:1px}
+  .benefit-text span{font-size:12px;color:rgba(255,255,255,.5);line-height:1.5}
+  .left-bottom{margin-top:auto;padding-top:28px;border-top:1px solid rgba(255,255,255,.1)}
+  .already{font-size:12px;color:rgba(255,255,255,.45);margin-bottom:4px}
+  .login-link{color:var(--blue-light);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+  .login-link:hover{color:#fff}
+
+  /* RIGHT */
+  .right{flex:1;padding:44px 56px;overflow-y:auto;max-width:800px}
+  .back-link{display:inline-flex;align-items:center;gap:5px;color:var(--slate);font-size:13px;text-decoration:none;margin-bottom:18px;transition:color .2s}
+  .back-link:hover{color:var(--blue-dark)}
+  .form-title{font-family:var(--font-d);font-size:26px;font-weight:700;color:var(--charcoal);margin-bottom:6px}
+  .form-sub{font-size:14px;color:var(--slate);margin-bottom:28px}
+
+  /* Flash messages */
+  .flash{padding:12px 16px;border-radius:var(--r-md);font-size:14px;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+  .flash-danger{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}
+  .flash-success{background:#F0FDF4;color:#14532D;border:1px solid #BBF7D0}
+  .flash-warning{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+
+  /* ROLE SWITCHER */
+  .role-sw{display:flex;background:var(--border-light);border-radius:50px;padding:4px;margin-bottom:28px;max-width:320px;gap:4px}
+  .role-btn{flex:1;padding:9px 18px;border-radius:50px;border:none;cursor:pointer;font-family:var(--font-b);font-size:14px;font-weight:500;color:var(--slate);background:transparent;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:6px}
+  .role-btn.active{background:var(--white);color:var(--charcoal);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+  /* FORM */
+  .form-panel{display:none}
+  .form-panel.active{display:block}
+  .fsec{background:var(--white);border:1px solid var(--border-light);border-radius:var(--r-lg);padding:24px 28px;margin-bottom:18px}
+  .sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border-light)}
+  .sec-hd-icon{width:30px;height:30px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:14px}
+  .shi-b{background:var(--blue-light)}.shi-s{background:var(--sky-light)}.shi-i{background:var(--indigo-light)}.shi-p{background:var(--peach-light)}
+  .sec-hd h3{font-size:14px;font-weight:600;color:var(--charcoal)}
+  .sec-hd span{font-size:12px;color:var(--gray)}
+
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:12px;font-weight:500;color:var(--charcoal);display:flex;align-items:center;gap:3px}
+  .req{width:5px;height:5px;border-radius:50%;background:var(--danger);display:inline-block;margin-left:2px;margin-bottom:1px}
+  .field input,.field select,.field textarea{font-family:var(--font-b);font-size:13px;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--bg);color:var(--charcoal);transition:all .2s;outline:none;width:100%;appearance:none}
+  .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394A3B8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;cursor:pointer}
+  .field textarea{resize:vertical;min-height:72px;line-height:1.5}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .field input::placeholder{color:#B4B2A9}
+  .field-hint{font-size:11px;color:var(--gray)}
+
+  /* Password */
+  .pw-wrap{position:relative}
+  .toggle-pw{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:14px;color:var(--gray);padding:4px}
+  .str-bar{height:3px;border-radius:3px;background:var(--border-light);margin-top:6px;overflow:hidden}
+  .str-fill{height:100%;border-radius:3px;width:0%;transition:width .3s,background .3s}
+  .str-lbl{font-size:11px;color:var(--gray);margin-top:3px}
+
+  /* Center selector */
+  .cen-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+  .cen-opt{border:1.5px solid var(--border);border-radius:var(--r-md);padding:10px 12px;cursor:pointer;transition:all .2s;position:relative}
+  .cen-opt input{position:absolute;opacity:0;pointer-events:none}
+  .cen-opt:hover{border-color:var(--blue-light);background:#F8FAFF}
+  .cen-opt.selected{border-color:var(--blue);background:#EFF6FF}
+  .cen-opt-name{font-size:12px;font-weight:600;color:var(--charcoal);margin-bottom:2px}
+  .cen-opt-city{font-size:11px;color:var(--slate)}
+  .cen-chk{position:absolute;top:7px;right:7px;width:16px;height:16px;border-radius:50%;background:var(--blue);display:none;align-items:center;justify-content:center;color:#fff;font-size:9px}
+  .cen-opt.selected .cen-chk{display:flex}
+
+  /* Photo */
+  .photo-up{display:flex;align-items:center;gap:14px;padding:14px;border:1.5px dashed var(--border);border-radius:var(--r-md);cursor:pointer;transition:all .2s;background:var(--bg)}
+  .photo-up:hover{border-color:var(--blue);background:#F0F4FF}
+  .photo-prev{width:50px;height:50px;border-radius:50%;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;flex-shrink:0}
+  .photo-prev img{width:100%;height:100%;object-fit:cover}
+  .photo-txt strong{display:block;font-size:12px;font-weight:600;color:var(--charcoal)}
+  .photo-txt span{font-size:11px;color:var(--gray)}
+
+  /* Info box */
+  .info-box{display:flex;align-items:flex-start;gap:10px;padding:14px;background:var(--sky-light);border-radius:var(--r-md)}
+  .info-box p{font-size:13px;color:#075985;line-height:1.6}
+
+  /* Terms */
+  .terms-row{display:flex;align-items:flex-start;gap:9px;padding-top:18px}
+  .terms-row input[type="checkbox"]{width:15px;height:15px;margin-top:2px;cursor:pointer;flex-shrink:0;accent-color:var(--blue)}
+  .terms-row label{font-size:12px;color:var(--slate);line-height:1.5}
+  .terms-row a{color:var(--blue);text-decoration:none}
+
+  /* Submit */
+  .form-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}
+  .step-ind{font-size:13px;color:var(--slate)}
+  .submit-btn{font-family:var(--font-b);font-size:14px;font-weight:600;padding:12px 32px;border-radius:50px;border:none;cursor:pointer;background:var(--blue);color:#fff;transition:all .2s;box-shadow:0 3px 14px rgba(37,99,235,.35);display:flex;align-items:center;gap:7px;min-width:190px;justify-content:center}
+  .submit-btn:hover{background:var(--blue-dark);transform:translateY(-1px)}
+  .submit-btn:active{transform:scale(.98)}
+  .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media(max-width:900px){
+    body{flex-direction:column}
+    .left{width:100%;height:auto;position:static}
+    .right{padding:28px 20px}
+    .fgrid{grid-template-columns:1fr}
+    .cen-sel{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="left">
+  <a href="{{ url_for('index') }}" class="brand">
+    <div class="brand-icon">🌟</div>
+    <span class="brand-name">Little Stars</span>
+  </a>
+  <h2>Join Our Child Care Family</h2>
+  <p class="left-sub">Register as a staff member or parent to access our comprehensive child care management platform.</p>
+  <ul class="benefits">
+    <li class="benefit"><div class="benefit-icon">📋</div><div class="benefit-text"><strong>Real-time Attendance</strong><span>Track check-in &amp; check-out with instant notifications</span></div></li>
+    <li class="benefit"><div class="benefit-icon">🍱</div><div class="benefit-text"><strong>Daily Activity Reports</strong><span>Meals, sleep, learning &amp; health updates every day</span></div></li>
+    <li class="benefit"><div class="benefit-icon">💳</div><div class="benefit-text"><strong>Easy Fee Management</strong><span>Pay online, track dues &amp; download receipts instantly</span></div></li>
+    <li class="benefit"><div class="benefit-icon">🔑</div><div class="benefit-text"><strong>Secure OTP Pickup</strong><span>Only verified, authorized pickups for your child's safety</span></div></li>
+    <li class="benefit"><div class="benefit-icon">🔔</div><div class="benefit-text"><strong>Smart Notifications</strong><span>Alerts for attendance, fees, pickups &amp; daily updates</span></div></li>
+  </ul>
+  <div class="left-bottom">
+    <div class="already">Already have an account?</div>
+    <a href="{{ url_for('login') }}" class="login-link">Login to your portal →</a>
+  </div>
+</div>
+
+<div class="right">
+  <a href="{{ url_for('index') }}" class="back-link">← Back to Home</a>
+  <div class="form-title">Create Your Account</div>
+  <p class="form-sub">Fill in the details below to register. Fields marked with a red dot are required.</p>
+
+  <!-- Flash messages from Flask -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+          {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- Role switcher -->
+  <div class="role-sw">
+    <button class="role-btn {% if active_tab != 'parent' %}active{% endif %}" id="btn-staff" onclick="switchTab('staff')">👤 Staff</button>
+    <button class="role-btn {% if active_tab == 'parent' %}active{% endif %}" id="btn-parent" onclick="switchTab('parent')">👨‍👩‍👧 Parent</button>
+  </div>
+
+  <!-- STAFF FORM -->
+  <div class="form-panel {% if active_tab != 'parent' %}active{% endif %}" id="panel-staff">
+    <form method="POST" action="{{ url_for('register_staff') }}" enctype="multipart/form-data">
+
+      <!-- Personal Info -->
+      <div class="fsec">
+        <div class="sec-hd">
+          <div class="sec-hd-icon shi-b">👤</div>
+          <div><h3>Personal Information</h3><span>Your basic details for the account</span></div>
+        </div>
+        <div style="margin-bottom:20px">
+          <label style="font-size:12px;font-weight:500;color:var(--charcoal);display:block;margin-bottom:7px">Profile Photo</label>
+          <div class="photo-up" onclick="document.getElementById('sp').click()">
+            <div class="photo-prev" id="sp-prev">📷</div>
+            <div class="photo-txt"><strong>Upload your photo</strong><span>JPG, PNG up to 2MB</span></div>
+          </div>
+          <input type="file" id="sp" name="profile_image" accept="image/*" style="display:none" onchange="prevPhoto(this,'sp-prev')">
+        </div>
+        <div class="fgrid">
+          <div class="field full">
+            <label>Full Name <span class="req"></span></label>
+            <input type="text" name="staff_name" placeholder="e.g., Anitha Kumar" required maxlength="100">
+          </div>
+          <div class="field">
+            <label>Email Address <span class="req"></span></label>
+            <input type="email" name="staff_email" placeholder="you@example.com" required maxlength="100">
+            <span class="field-hint">This will be your login username</span>
+          </div>
+          <div class="field">
+            <label>Phone Number <span class="req"></span></label>
+            <input type="tel" name="phone_number" placeholder="+91 98765 43210" required maxlength="20">
+          </div>
+          <div class="field">
+            <label>Date of Birth</label>
+            <input type="date" name="dob" max="2005-01-01">
+          </div>
+          <div class="field">
+            <label>Gender</label>
+            <select name="gender">
+              <option value="">Select gender</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Other">Other / Prefer not to say</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Residential Address</label>
+            <textarea name="address" placeholder="Door No, Street, Area, City" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional -->
+      <div class="fsec">
+        <div class="sec-hd">
+          <div class="sec-hd-icon shi-p">💼</div>
+          <div><h3>Professional Details</h3><span>Your role, qualifications &amp; joining information</span></div>
+        </div>
+        <div class="fgrid">
+          <div class="field">
+            <label>Role <span class="req"></span></label>
+            <select name="role" required>
+              <option value="">Select your role</option>
+              <option value="staff">Caregiver / Staff</option>
+              <option value="coordinator">Center Coordinator</option>
+              <option value="nurse">Health Nurse</option>
+              <option value="teacher">Early Childhood Educator</option>
+              <option value="supervisor">Supervisor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Qualification</label>
+            <input type="text" name="qualification" placeholder="e.g., B.Ed Early Childhood" maxlength="100">
+          </div>
+          <div class="field">
+            <label>Joining Date</label>
+            <input type="date" name="joining_date">
+          </div>
+          <div class="field">
+            <label>Aadhar Number</label>
+            <input type="text" name="aadhar_number" placeholder="12-digit Aadhar number" maxlength="20" inputmode="numeric">
+            <span class="field-hint">For identity verification only</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center -->
+      <div class="fsec">
+        <div class="sec-hd">
+          <div class="sec-hd-icon shi-s">🏫</div>
+          <div><h3>Center Assignment <span class="req"></span></h3><span>Select the center where you will be working</span></div>
+        </div>
+        <div class="cen-sel" id="scen">
+          {% for c in centers %}
+          <div class="cen-opt" onclick="selCen(this,'scen')">
+            <input type="radio" name="center_id" value="{{ c.center_id }}">
+            <div class="cen-chk">✓</div>
+            <div class="cen-opt-name">{{ c.center_name.split(' ')[:2]|join(' ') }}</div>
+            <div class="cen-opt-city">📍 {{ c.location }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div id="scen-err" style="font-size:11px;color:var(--danger);margin-top:7px;display:none">Please select a center.</div>
+      </div>
+
+      <!-- Security -->
+      <div class="fsec">
+        <div class="sec-hd">
+          <div class="sec-hd-icon shi-i">🔐</div>
+          <div><h3>Account Security</h3><span>Create a strong password to protect your account</span></div>
+        </div>
+        <div class="fgrid">
+          <div class="field">
+            <label>Password <span class="req"></span></label>
+            <div class="pw-wrap">
+              <input type="password" name="password" id="spw" placeholder="Minimum 8 characters" required minlength="8" oninput="chkStr(this,'ss')">
+              <button type="button" class="toggle-pw" onclick="togPw('spw',this)">👁</button>
+            </div>
+            <div class="str-bar"><div class="str-fill" id="ss-fill"></div></div>
+            <div class="str-lbl" id="ss-lbl">Enter password to check strength</div>
+          </div>
+          <div class="field">
+            <label>Confirm Password <span class="req"></span></label>
+            <div class="pw-wrap">
+              <input type="password" name="confirm_password" id="spw2" placeholder="Re-enter password" required>
+              <button type="button" class="toggle-pw" onclick="togPw('spw2',this)">👁</button>
+            </div>
+            <span id="spw-err" style="font-size:11px;color:var(--danger);display:none">Passwords do not match.</span>
+          </div>
+        </div>
+        <div class="terms-row">
+          <input type="checkbox" id="st" required>
+          <label for="st">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I confirm all information provided is accurate.</label>
+        </div>
+      </div>
+
+      <div class="form-foot">
+        <div class="step-ind">👤 Staff Registration</div>
+        <button type="submit" class="submit-btn" onclick="return validateForm('spw','spw2','spw-err','scen','scen-err')">
+          <span class="spinner" id="s-spin"></span>
+          Complete Registration →
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PARENT FORM -->
+  <div class="form-panel {% if active_tab == 'parent' %}active{% endif %}" id="panel-parent">
+    <form method="POST" action="{{ url_for('register_parent') }}" enctype="multipart/form-data">
+
+      <!-- Personal -->
+      <div class="fsec">
+        <div class="sec-hd">
+          <div class="sec-hd-icon shi-p">👨‍👩‍👧</div>
+          <div><h3>Parent / Guardian Information</h3><span>Your personal details for the account</span></div>
+        </div>
+        <div style="margin-bottom:20px">
+          <label style="font-size:12px;font-weight:500;color:var(--charcoal);display:block;margin-bottom:7px">Profile Photo</label>
+          <div class="photo-up" onclick="document.getElementById('pp').click()">
+            <div class="photo-prev" id="pp-prev">📷</div>
+            <div class="photo-txt"><strong>Upload your photo</strong><span>JPG, PNG up to 2MB. Optional</span></div>
+          </div>
+          <input type="file" id="pp" name="profile_image" accept="image/*" style="display:none" onchange="prevPhoto(this,'pp-prev')">
+        </div>
+        <div class="fgrid">
+          <div class="field full">
+            <label>Full Name <span class="req"></span></label>
+            <input type="text" name="parent_name" placeholder="e.g., Venkatesh R" required maxlength="100">
+          </div>
+          <div class="field">
+            <label>Email Address <span class="req"></span></label>
+            <input type="email" name="parent_email" placeholder="you@example.com" required maxlength="100">
+            <span class="field-hint">Used for login &amp; all communications</span>
+          </div>
+          <div class="field">
+            <label>Phone Number <span class="req"></span></label>
+            <input type="tel" name="phone_number" placeholder="+91 98765 43210" required maxlength="20">
+          </div>
+          <div class="field">
+            <label>Alternate Phone</label>
+            <input type="tel" name="alternate_number" placeholder="+91 88776 65544" maxlength="20">
+            <span class="field-hint">Spouse or emergency contact</span>
+          </div>
+          <div class="field">
+            <label>Relationship to Child <span class="req"></span></label>
+            <select name="relationship" required>
+              <option value="">Select relationship</option>
+              <option value="Father">Father</option>
+              <option value="Mother">Mother</option>
+              <option value="Guardian">Guardian</option>
+              <option value="Grandparent">Grandparent</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Occupation</label>
+            <input type="text" name="occupation" placeholder="e.g., Software Engineer" maxlength="100">
+          </div>
+          <div class="field full">
+            <label>Residential Address <span class="req"></span></label>
+            <textarea name="address" placeholder="Door No, Street, Area, City" rows="2" required></textarea>
+          </div>
+          <div class="field">
+            <label>Pincode</label>
+            <input type="text" name="pincode" placeholder="6-digit PIN code" maxlength="10" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label>ID Proof Number</label>
+            <input type="text" name="id_proof_number" placeholder="Aadhar / PAN / Passport" maxlength="50">
+            <span class="field-hint">Any one valid government ID</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center -->
+      <div class="fsec">
+        <div class="sec-hd">
+          <div class="sec-hd-icon shi-s">🏫</div>
+          <div><h3>Choose Care Center <span class="req"></span></h3><span>Select the center where your child will be enrolled</span></div>
+        </div>
+        <div class="cen-sel" id="pcen">
+          {% for c in centers %}
+          <div class="cen-opt" onclick="selCen(this,'pcen')">
+            <input type="radio" name="center_id" value="{{ c.center_id }}">
+            <div class="cen-chk">✓</div>
+            <div class="cen-opt-name">{{ c.center_name.split(' ')[:2]|join(' ') }}</div>
+            <div class="cen-opt-city">📍 {{ c.location }} · {{ c.capacity }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div id="pcen-err" style="font-size:11px;color:var(--danger);margin-top:7px;display:none">Please select a care center.</div>
+      </div>
+
+      <!-- Child info note -->
+      <div class="fsec" style="border-style:dashed;background:var(--bg)">
+        <div class="sec-hd">
+          <div class="sec-hd-icon" style="background:#F0FDF4">👶</div>
+          <div><h3>Child Enrollment</h3><span>Add child details after registration</span></div>
+        </div>
+        <div class="info-box">
+          <span style="font-size:20px">ℹ️</span>
+          <p>After creating your account, log in to your Parent Dashboard to enroll your child with full details — name, date of birth, blood group, allergies, medical notes, and care plan selection.</p>
+        </div>
+      </div>
+
+      <!-- Security -->
+      <div class="fsec">
+        <div class="sec-hd">
+          <div class="sec-hd-icon shi-i">🔐</div>
+          <div><h3>Account Security</h3><span>Create a strong password to protect your account</span></div>
+        </div>
+        <div class="fgrid">
+          <div class="field">
+            <label>Password <span class="req"></span></label>
+            <div class="pw-wrap">
+              <input type="password" name="password" id="ppw" placeholder="Minimum 8 characters" required minlength="8" oninput="chkStr(this,'ps')">
+              <button type="button" class="toggle-pw" onclick="togPw('ppw',this)">👁</button>
+            </div>
+            <div class="str-bar"><div class="str-fill" id="ps-fill"></div></div>
+            <div class="str-lbl" id="ps-lbl">Enter password to check strength</div>
+          </div>
+          <div class="field">
+            <label>Confirm Password <span class="req"></span></label>
+            <div class="pw-wrap">
+              <input type="password" name="confirm_password" id="ppw2" placeholder="Re-enter password" required>
+              <button type="button" class="toggle-pw" onclick="togPw('ppw2',this)">👁</button>
+            </div>
+            <span id="ppw-err" style="font-size:11px;color:var(--danger);display:none">Passwords do not match.</span>
+          </div>
+        </div>
+        <div class="terms-row">
+          <input type="checkbox" id="pt" required>
+          <label for="pt">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I consent to receiving notifications about my child's care.</label>
+        </div>
+      </div>
+
+      <div class="form-foot">
+        <div class="step-ind">👨‍👩‍👧 Parent Registration</div>
+        <button type="submit" class="submit-btn" onclick="return validateForm('ppw','ppw2','ppw-err','pcen','pcen-err')">
+          <span class="spinner" id="p-spin"></span>
+          Create Parent Account →
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function switchTab(tab){
+  document.getElementById('panel-staff').classList.toggle('active', tab==='staff');
+  document.getElementById('panel-parent').classList.toggle('active', tab==='parent');
+  document.getElementById('btn-staff').classList.toggle('active', tab==='staff');
+  document.getElementById('btn-parent').classList.toggle('active', tab==='parent');
+}
+
+function selCen(el, selId){
+  document.getElementById(selId).querySelectorAll('.cen-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input[type="radio"]').checked=true;
+  document.getElementById(selId+'-err').style.display='none';
+}
+
+function togPw(id, btn){
+  const inp=document.getElementById(id);
+  inp.type=inp.type==='text'?'password':'text';
+  btn.textContent=inp.type==='text'?'🙈':'👁';
+}
+
+function chkStr(inp, id){
+  const v=inp.value;
+  let s=0;
+  if(v.length>=8)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+  const fill=document.getElementById(id+'-fill');
+  const lbl=document.getElementById(id+'-lbl');
+  const pcts=['0%','25%','50%','75%','100%'];
+  const cols=['','#DC2626','#F59E0B','#2563EB','#16A34A'];
+  const txts=['Enter password','Weak','Fair','Good','Strong 💪'];
+  fill.style.width=pcts[s];fill.style.background=cols[s]||'';
+  lbl.textContent=txts[s];
+  lbl.style.color=s>=3?'#16A34A':s===2?'#92400E':s===1?'#DC2626':'var(--gray)';
+}
+
+function validateForm(pw1id, pw2id, errId, cenId, cenErrId){
+  const pw1=document.getElementById(pw1id).value;
+  const pw2=document.getElementById(pw2id).value;
+  const pwErr=document.getElementById(errId);
+  const cenErr=document.getElementById(cenErrId);
+  let ok=true;
+  if(pw1!==pw2){pwErr.style.display='block';ok=false;}else{pwErr.style.display='none';}
+  const sel=document.getElementById(cenId).querySelector('.selected');
+  if(!sel){cenErr.style.display='block';ok=false;}
+  return ok;
+}
+
+function prevPhoto(input, prevId){
+  const prev=document.getElementById(prevId);
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{prev.innerHTML='<img src="'+e.target.result+'" alt="Preview">'};
+    r.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+</body>
+</html>

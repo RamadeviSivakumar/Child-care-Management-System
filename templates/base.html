@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Child Care Management System{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if session.loggedin %}
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">
+                <i class="fas fa-baby"></i>
+                <span>ChildCare</span>
+            </div>
+            <button class="sidebar-toggle d-lg-none" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-user">
+{% if session.role == 'admin' %}
+    <img src="{{ url_for('static', filename='uploads/admin pic/' + session.get('profile_image', 'admin pic.jpg')) }}"
+         width="60" height="60"
+         style="border-radius: 50%; object-fit: cover; border: 3px solid #4e73df;"
+         onerror="this.src='https://via.placeholder.com/60'">
+{% else %}
+    <img src="{{ url_for('static', filename='uploads/profiles/' + session.get('profile_image', 'default_staff.png')) }}"
+         width="60" height="60"
+         style="border-radius: 50%; object-fit: cover; border: 3px solid #4e73df;"
+         onerror="this.src='https://via.placeholder.com/60'">
+{% endif %}
+<div class="user-info">                <h6>{{ session.name }}</h6>
+                <span class="badge bg-{{ 'primary' if session.role == 'admin' else 'success' if session.role == 'staff' else 'info' }}">
+                    {{ session.role|title }}
+                </span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                {% if session.role == 'admin' %}
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'admin_staff' in request.endpoint or 'admin_parents' in request.endpoint }}" 
+                       data-bs-toggle="collapse" href="#userMenu">
+                        <i class="fas fa-users-cog"></i>
+                        <span>User Management</span>
+                        <i class="fas fa-chevron-down ms-auto small"></i>
+                    </a>
+                    <div class="collapse {{ 'show' if 'admin_staff' in request.endpoint or 'admin_parents' in request.endpoint }}" id="userMenu">
+                        <ul class="nav flex-column sub-nav">
+                            <li><a class="nav-link {{ 'active' if 'admin_staff' in request.endpoint }}" href="{{ url_for('admin_staff') }}">Staff</a></li>
+                            <li><a class="nav-link {{ 'active' if 'admin_parents' in request.endpoint }}" href="{{ url_for('admin_parents') }}">Parents</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'admin_centers' in request.endpoint }}" href="{{ url_for('admin_centers') }}">
+                        <i class="fas fa-building"></i>
+                        <span>Centers</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'reports' in request.endpoint }}" href="{{ url_for('reports_dashboard') }}">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'datewise_report' in request.endpoint }}" href="{{ url_for('datewise_feedback.datewise_report') }}">
+                        <i class="fas fa-calendar-day"></i>
+                        <span>Datewise Report</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'feedback_admin' in request.endpoint }}" href="{{ url_for('datewise_feedback.feedback_admin') }}">
+                        <i class="fas fa-star"></i>
+                        <span>Feedback</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'children' in request.endpoint }}" href="{{ url_for('children_list') }}">
+                        <i class="fas fa-child"></i>
+                        <span>Children</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'attendance' in request.endpoint }}" href="{{ url_for('attendance_list') }}">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Attendance</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'activities' in request.endpoint }}" href="{{ url_for('activities_list') }}">
+                        <i class="fas fa-palette"></i>
+                        <span>Activities</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'fees' in request.endpoint }}" href="{{ url_for('fees_list') }}">
+                        <i class="fas fa-rupee-sign"></i>
+                        <span>Fees</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'pickup' in request.endpoint }}" href="{{ url_for('pickup_list') }}">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Pickup Verification</span>
+                    </a>
+                </li>
+
+                {% if session.role == 'parent' %}
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if 'feedback_submit' in request.endpoint }}" href="{{ url_for('datewise_feedback.feedback_submit') }}">
+                        <i class="fas fa-star"></i>
+                        <span>Give Feedback</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <li class="nav-item mt-auto">
+                    <a class="nav-link {{ 'active' if 'profile' in request.endpoint }}" href="{{ url_for('profile') }}">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link text-danger" href="{{ url_for('logout') }}">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+            <button class="sidebar-toggle d-lg-none" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="navbar-brand d-lg-none">
+                <i class="fas fa-baby text-primary"></i>
+                <span>ChildCare</span>
+            </div>
+
+            <div class="navbar-actions ms-auto">
+                <div class="dropdown">
+                    <a class="nav-link position-relative" href="#" id="notificationDropdown" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell fa-lg"></i>
+                        <span class="notification-badge" id="notifBadge">{{ notification_count }}</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationDropdown">
+                        <h6 class="dropdown-header">Notifications</h6>
+                        <div id="notificationList">
+                            <a class="dropdown-item text-center text-muted" href="{{ url_for('notifications_list') }}">View all notifications</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dropdown ms-3">
+                    <a class="nav-link d-flex align-items-center" href="#" id="userDropdown" data-bs-toggle="dropdown">
+{% if session.role == 'admin' %}
+    <img src="{{ url_for('static', filename='uploads/admin pic/' + session.get('profile_image', 'admin pic.jpg')) }}"
+         alt="Profile" class="rounded-circle" width="35" height="35"
+         onerror="this.src='https://via.placeholder.com/35'">
+{% elif session.role=='staff' %}
+    <img src="{{ url_for('static', filename='uploads/profiles/' + session.get('profile_image', 'default_staff.png')) }}"
+         alt="Profile" class="rounded-circle" width="35" height="35"
+         onerror="this.src='https://via.placeholder.com/35'">
+{% elif session.role == 'parent' %}
+    <img src="{{ url_for('static', filename='uploads/profiles/' + session.get('profile_image', 'default_parent.png')) }}"
+         alt="Profile" class="rounded-circle" width="35" height="35"
+         onerror="this.src='https://via.placeholder.com/35'">
+{% else %}
+    <img src="{{ url_for('static', filename='uploads/profiles/' + session.get('profile_image', 'default_staff.png')) }}"
+         alt="Profile" class="rounded-circle" width="35" height="35"
+         onerror="this.src='https://via.placeholder.com/35'">
+{% endif %}                       <span class="ms-2 d-none d-md-block">{{ session.name }}</span>
+                        <i class="fas fa-chevron-down ms-2 small"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <a class="dropdown-item" href="{{ url_for('profile') }}">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div class="page-content">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'info-circle' if category == 'info' else 'times-circle' }} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="text-center text-muted">
+                <small>&copy; 2026 Child Care Management System. All rights reserved.</small>
+            </div>
+        </footer>
+    </div>
+
+    {% else %}
+    <!-- Auth Pages Content -->
+    <div class="auth-wrapper">
+        {% block auth_content %}{% endblock %}
+    </div>
+    {% endif %}
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

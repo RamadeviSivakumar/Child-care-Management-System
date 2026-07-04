@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Datewise Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+
+  <!-- Page Header -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h4 class="fw-bold mb-0"><i class="fas fa-calendar-day text-primary me-2"></i>Datewise Report</h4>
+      <small class="text-muted">Attendance · Activities · Payments — in one view</small>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('datewise_feedback.datewise_report_pdf', date=selected_date_str) }}"
+         class="btn btn-danger btn-sm">
+        <i class="fas fa-file-pdf me-1"></i>Download PDF
+      </a>
+      <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-print me-1"></i>Print
+      </button>
+    </div>
+  </div>
+
+  <!-- Date Picker Card -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+      <form method="GET" action="{{ url_for('datewise_feedback.datewise_report') }}" class="row g-3 align-items-end">
+        <div class="col-auto">
+          <label class="form-label fw-semibold mb-1">Select Date</label>
+          <input type="date" name="date" class="form-control" value="{{ selected_date_str }}"
+                 max="{{ selected_date_str }}" required>
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-search me-1"></i>Load Report
+          </button>
+        </div>
+        <div class="col-auto ms-auto align-self-center">
+          <span class="badge bg-primary fs-6 px-3 py-2">
+            <i class="fas fa-calendar-check me-1"></i>
+            {{ selected_date.strftime('%d %B %Y') }}
+          </span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Summary Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center h-100">
+        <div class="card-body py-3">
+          <div class="display-6 text-success fw-bold">{{ att_summary.get('Present', 0) }}</div>
+          <div class="small text-muted mt-1"><i class="fas fa-user-check text-success me-1"></i>Present</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center h-100">
+        <div class="card-body py-3">
+          <div class="display-6 text-danger fw-bold">{{ att_summary.get('Absent', 0) }}</div>
+          <div class="small text-muted mt-1"><i class="fas fa-user-times text-danger me-1"></i>Absent</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center h-100">
+        <div class="card-body py-3">
+          <div class="display-6 text-info fw-bold">{{ activity_records|length }}</div>
+          <div class="small text-muted mt-1"><i class="fas fa-palette text-info me-1"></i>Activity Logs</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center h-100">
+        <div class="card-body py-3">
+          <div class="display-6 text-warning fw-bold">₹{{ "{:,.0f}".format(total_collected) }}</div>
+          <div class="small text-muted mt-1"><i class="fas fa-rupee-sign text-warning me-1"></i>Collected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Section 1: Attendance ─────────────────────────────────────────────── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between py-3">
+      <h5 class="fw-semibold mb-0"><i class="fas fa-clipboard-check text-primary me-2"></i>Attendance</h5>
+      <div>
+        {% for status, cls in [('Present','success'),('Absent','danger'),('Late','warning'),('Half-Day','info')] %}
+          <span class="badge bg-{{ cls }} me-1">{{ status }}: {{ att_summary.get(status, 0) }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card-body p-0">
+      {% if attendance_records %}
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">Child</th>
+              <th>Parent</th>
+              <th>Center</th>
+              <th>Check-In</th>
+              <th>Check-Out</th>
+              <th>Status</th>
+              <th>Marked By</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in attendance_records %}
+            <tr>
+              <td class="ps-3 fw-semibold">{{ r.child_name }}</td>
+              <td>{{ r.parent_name }}</td>
+              <td><span class="badge bg-light text-dark">{{ r.center_name or '—' }}</span></td>
+              <td>{{ r.check_in_time or '—' }}</td>
+              <td>{{ r.check_out_time or '—' }}</td>
+              <td>
+                {% set cls_map = {'Present':'success','Absent':'danger','Late':'warning','Half-Day':'info'} %}
+                <span class="badge bg-{{ cls_map.get(r.status, 'secondary') }}">{{ r.status }}</span>
+              </td>
+              <td>{{ r.marked_by or '—' }}</td>
+              <td><small class="text-muted">{{ r.notes or '' }}</small></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-clipboard fa-2x mb-2 d-block"></i>No attendance records for this date.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ── Section 2: Activities ─────────────────────────────────────────────── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-bottom d-flex align-items-center py-3">
+      <h5 class="fw-semibold mb-0"><i class="fas fa-palette text-info me-2"></i>Activity Logs</h5>
+      <span class="ms-auto badge bg-info">{{ activity_records|length }} records</span>
+    </div>
+    <div class="card-body p-0">
+      {% if activity_records %}
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">Child</th>
+              <th>Center</th>
+              <th>Meals</th>
+              <th>Sleep</th>
+              <th>Play</th>
+              <th>Learning</th>
+              <th>Health</th>
+              <th>Logged By</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in activity_records %}
+            <tr>
+              <td class="ps-3 fw-semibold">{{ a.child_name }}</td>
+              <td><span class="badge bg-light text-dark">{{ a.center_name or '—' }}</span></td>
+              <td><small>{{ a.meal_plan or '—' }}</small></td>
+              <td><small>{{ a.sleep_time or '—' }}</small></td>
+              <td><small>{{ a.play_time or '—' }}</small></td>
+              <td><small>{{ a.learning_notes or '—' }}</small></td>
+              <td>
+                {% if a.health_notes %}
+                  <span class="badge bg-{% if 'cough' in (a.health_notes|lower) or 'fever' in (a.health_notes|lower) %}warning{% else %}success{% endif %}">
+                    {{ a.health_notes }}
+                  </span>
+                {% else %}—{% endif %}
+              </td>
+              <td>{{ a.logged_by or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-palette fa-2x mb-2 d-block"></i>No activity logs for this date.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ── Section 3: Payments ──────────────────────────────────────────────── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-bottom d-flex align-items-center py-3">
+      <h5 class="fw-semibold mb-0"><i class="fas fa-rupee-sign text-warning me-2"></i>Payments Received</h5>
+      <span class="ms-auto fw-semibold text-success">Total: ₹{{ "{:,.2f}".format(total_collected) }}</span>
+    </div>
+    <div class="card-body p-0">
+      {% if payment_records %}
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">Receipt ID</th>
+              <th>Child</th>
+              <th>Parent</th>
+              <th>Center</th>
+              <th>Period</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Fee Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payment_records %}
+            <tr>
+              <td class="ps-3"><code>{{ p.receipt_id }}</code></td>
+              <td class="fw-semibold">{{ p.child_name }}</td>
+              <td>{{ p.parent_name }}</td>
+              <td><span class="badge bg-light text-dark">{{ p.center_name or '—' }}</span></td>
+              <td>{{ p.fee_month }} {{ p.fee_year }}</td>
+              <td class="fw-semibold text-success">₹{{ "{:,.2f}".format(p.amount) }}</td>
+              <td><span class="badge bg-secondary">{{ p.payment_method }}</span></td>
+              <td>
+                {% set scls = {'Paid':'success','Partial':'warning','Pending':'info','Overdue':'danger'} %}
+                <span class="badge bg-{{ scls.get(p.fee_status, 'secondary') }}">{{ p.fee_status }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="table-light">
+            <tr>
+              <td colspan="5" class="ps-3 fw-semibold">Total Collected</td>
+              <td class="fw-bold text-success">₹{{ "{:,.2f}".format(total_collected) }}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-receipt fa-2x mb-2 d-block"></i>No payments received on this date.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<style>
+@media print {
+  .sidebar, .top-navbar, .btn, form { display: none !important; }
+  .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
+}
+</style>
+{% endblock %}

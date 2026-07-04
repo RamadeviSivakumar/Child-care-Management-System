@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Stars Child Care – Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#F0F4FF;--white:#FFFFFF;--off-white:#F8FAFF;
+    --blue:#2563EB;--blue-dark:#1D4ED8;--blue-deep:#1E3A8A;
+    --blue-light:#DBEAFE;--blue-mid:#93C5FD;
+    --sky:#38BDF8;--sky-light:#E0F2FE;
+    --indigo:#6366F1;--indigo-light:#EEF2FF;
+    --peach:#FB923C;--peach-light:#FFF0E6;
+    --charcoal:#0F172A;--slate:#475569;--gray:#94A3B8;
+    --border:#CBD5E1;--border-light:#E2E8F0;
+    --font-d:'Playfair Display',Georgia,serif;
+    --font-b:'DM Sans',system-ui,sans-serif;
+    --r-sm:8px;--r-md:12px;--r-lg:18px;--r-xl:28px;
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font-b);background:var(--bg);color:var(--charcoal);overflow-x:hidden}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(240,244,255,0.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--border-light);padding:0 6%;height:70px;display:flex;align-items:center;justify-content:space-between}
+  .nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-size:21px;font-weight:600;color:var(--blue-deep);text-decoration:none}
+  .nav-logo-icon{width:38px;height:38px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .nav-links{display:flex;gap:28px;list-style:none}
+  .nav-links a{text-decoration:none;color:var(--slate);font-size:14px;transition:color .2s}
+  .nav-links a:hover{color:var(--blue-dark)}
+  .nav-cta{display:flex;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-b);font-size:14px;font-weight:500;padding:9px 20px;border-radius:50px;cursor:pointer;text-decoration:none;transition:all .2s;border:none}
+  .btn-outline{background:transparent;border:1.5px solid var(--blue);color:var(--blue-dark)}
+  .btn-outline:hover{background:var(--blue-light)}
+  .btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 12px rgba(37,99,235,.35)}
+  .btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+  .btn-peach{background:var(--peach);color:#fff;box-shadow:0 2px 12px rgba(251,146,60,.35)}
+  .btn-peach:hover{background:#ea7c1e;transform:translateY(-1px)}
+  .btn-lg{padding:13px 30px;font-size:15px}
+
+  .hero{padding-top:70px;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:48px;padding-left:8%;padding-right:5%;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:60px;right:-100px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(147,197,253,.3) 0%,transparent 70%);z-index:0}
+  .hero-content{position:relative;z-index:1}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--blue-light);color:var(--blue-dark);font-size:13px;font-weight:500;padding:6px 14px;border-radius:50px;margin-bottom:22px;border:1px solid rgba(37,99,235,.2)}
+  .badge-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.3)}}
+  .hero h1{font-family:var(--font-d);font-size:clamp(36px,4.5vw,56px);font-weight:700;line-height:1.15;color:var(--charcoal);margin-bottom:18px}
+  .hero h1 span{color:var(--blue)}
+  .hero-text{font-size:16px;color:var(--slate);max-width:460px;line-height:1.75;margin-bottom:32px}
+  .hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:44px}
+  .hero-stats{display:flex;gap:28px}
+  .stat-num{font-family:var(--font-d);font-size:26px;font-weight:700;color:var(--charcoal)}
+  .stat-label{font-size:12px;color:var(--gray)}
+  .stat-div{width:1px;background:var(--border)}
+
+  .hero-visual{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;padding:32px 0}
+  .hv-card{background:var(--white);border:1px solid var(--border-light);border-radius:var(--r-lg);padding:20px 22px;box-shadow:0 4px 20px rgba(37,99,235,.06);transition:transform .3s}
+  .hv-card:hover{transform:translateY(-3px)}
+  .hv-card-main{background:var(--blue-deep);border-color:transparent}
+  .hv-card-main .hv-label{color:rgba(255,255,255,.55)}
+  .hv-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--gray);margin-bottom:6px}
+  .hv-title{font-family:var(--font-d);font-size:20px;font-weight:600;color:#fff;margin-bottom:10px}
+  .hv-row{display:flex;align-items:center;justify-content:space-between}
+  .avatars{display:flex}
+  .av{width:28px;height:28px;border-radius:50%;border:2px solid var(--blue-deep);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;margin-right:-7px}
+  .av1{background:#38BDF8}.av2{background:#FB923C}.av3{background:#6366F1}.av4{background:#34D399}.avm{background:rgba(255,255,255,.2);color:rgba(255,255,255,.7)}
+  .hv-pct{font-size:22px;font-weight:700;color:#fff}
+  .hv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .hv-mini-icon{width:34px;height:34px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:8px}
+  .i-sky{background:var(--sky-light)}.i-blue{background:var(--blue-light)}.i-peach{background:var(--peach-light)}.i-indigo{background:var(--indigo-light)}
+  .hv-num{font-family:var(--font-d);font-size:22px;font-weight:700;color:var(--charcoal)}
+  .hv-desc{font-size:12px;color:var(--slate)}
+
+  section{padding:100px 8%}
+  .sec-hdr{text-align:center;margin-bottom:56px}
+  .sec-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin-bottom:14px}
+  .sec-tag::before{content:'';display:inline-block;width:18px;height:2px;background:var(--blue);border-radius:2px}
+  .sec-h2{font-family:var(--font-d);font-size:clamp(26px,3vw,38px);font-weight:700;color:var(--charcoal);margin-bottom:14px;line-height:1.25}
+  .sec-p{font-size:16px;color:var(--slate);line-height:1.7;max-width:520px;margin:0 auto}
+
+  .feat-bg{background:var(--white)}
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .feat-card{background:var(--off-white);border:1px solid var(--border-light);border-radius:var(--r-lg);padding:28px 24px;transition:all .3s;position:relative;overflow:hidden}
+  .feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;opacity:0;transition:opacity .3s}
+  .feat-card:hover{transform:translateY(-5px);box-shadow:0 10px 36px rgba(37,99,235,.1)}
+  .feat-card:hover::before{opacity:1}
+  .fc-b::before{background:var(--blue)}.fc-s::before{background:var(--sky)}.fc-i::before{background:var(--indigo)}
+  .fc-p::before{background:var(--peach)}.fc-t::before{background:#06B6D4}.fc-r::before{background:#10B981}
+  .feat-icon{width:48px;height:48px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px}
+  .fi-b{background:var(--blue-light)}.fi-s{background:var(--sky-light)}.fi-i{background:var(--indigo-light)}
+  .fi-p{background:var(--peach-light)}.fi-t{background:#E0F7FA}.fi-r{background:#DCFCE7}
+  .feat-card h3{font-family:var(--font-d);font-size:17px;font-weight:600;color:var(--charcoal);margin-bottom:8px}
+  .feat-card p{font-size:13px;color:var(--slate);line-height:1.65}
+
+  .how-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+  .steps{display:flex;flex-direction:column}
+  .step{display:flex;gap:18px;padding:20px 0 20px 26px;border-left:2px solid var(--border);position:relative;cursor:pointer;transition:border-color .3s}
+  .step.active{border-left-color:var(--blue)}
+  .step-num{position:absolute;left:-13px;top:20px;width:24px;height:24px;border-radius:50%;background:var(--border);color:var(--slate);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .3s;flex-shrink:0}
+  .step.active .step-num{background:var(--blue);color:#fff}
+  .step h4{font-size:15px;font-weight:600;color:var(--charcoal);margin-bottom:5px}
+  .step p{font-size:13px;color:var(--slate);line-height:1.6}
+  .how-panel{background:var(--blue-deep);border-radius:var(--r-xl);padding:32px;color:#fff;position:relative;overflow:hidden}
+  .how-panel::after{content:'';position:absolute;bottom:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.04)}
+  .role-tabs{display:flex;gap:8px;margin-bottom:20px}
+  .rtab{padding:6px 16px;border-radius:50px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid rgba(255,255,255,.2);color:rgba(255,255,255,.6);background:transparent;font-family:var(--font-b);transition:all .2s}
+  .rtab.active{background:var(--blue-light);color:var(--blue-deep);border-color:transparent}
+  .pitem{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,.07);border-radius:var(--r-md);margin-bottom:8px}
+  .picon{width:34px;height:34px;border-radius:var(--r-sm);background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+  .pt{font-size:13px;color:rgba(255,255,255,.85)}
+  .ps{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+
+  .cen-bg{background:var(--white)}
+  .cen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+  .cen-card{background:var(--off-white);border:1px solid var(--border-light);border-radius:var(--r-lg);overflow:hidden;transition:all .3s}
+  .cen-card:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(37,99,235,.09)}
+  .cen-top{height:90px;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative}
+  .ct1{background:linear-gradient(135deg,#DBEAFE,#93C5FD)}.ct2{background:linear-gradient(135deg,#E0F2FE,#38BDF8)}.ct3{background:linear-gradient(135deg,#EEF2FF,#818CF8)}
+  .cen-cap{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.85);font-size:11px;font-weight:600;color:var(--charcoal);padding:2px 9px;border-radius:50px}
+  .cen-body{padding:18px 20px}
+  .cen-name{font-family:var(--font-d);font-size:15px;font-weight:600;color:var(--charcoal);margin-bottom:4px}
+  .cen-loc{font-size:12px;color:var(--slate);display:flex;align-items:center;gap:4px;margin-bottom:12px}
+  .cen-meta{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border-light)}
+  .cen-mk{font-size:11px;color:var(--gray)}.cen-mv{font-size:12px;font-weight:600;color:var(--charcoal)}
+
+  .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .tcard{background:var(--white);border:1px solid var(--border-light);border-radius:var(--r-lg);padding:26px}
+  .stars{color:#F59E0B;font-size:13px;margin-bottom:12px}
+  .ttext{font-size:13px;color:var(--charcoal);line-height:1.7;margin-bottom:18px;font-style:italic}
+  .tauthor{display:flex;align-items:center;gap:10px}
+  .tav{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0}
+  .tb{background:var(--blue)}.ts{background:var(--sky)}.ti{background:var(--indigo)}
+  .tname{font-size:13px;font-weight:600;color:var(--charcoal)}.trole{font-size:11px;color:var(--gray)}
+
+  .cta-wrap{padding:0 8% 80px}
+  .cta-box{background:var(--blue-deep);border-radius:var(--r-xl);padding:72px 10%;text-align:center;position:relative;overflow:hidden}
+  .cta-box::before{content:'';position:absolute;top:-80px;left:-80px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.04)}
+  .cta-box::after{content:'';position:absolute;bottom:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.04)}
+  .cta-box h2{font-family:var(--font-d);font-size:clamp(26px,3vw,38px);font-weight:700;color:#fff;margin-bottom:14px;position:relative;z-index:1}
+  .cta-box p{font-size:16px;color:rgba(255,255,255,.7);margin-bottom:32px;position:relative;z-index:1}
+  .cta-btns{display:flex;justify-content:center;gap:12px;position:relative;z-index:1}
+  .btn-white{background:#fff;color:var(--blue-deep);font-weight:600}
+  .btn-white:hover{background:var(--blue-light);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;border:1.5px solid rgba(255,255,255,.35);color:#fff}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+
+  footer{background:var(--charcoal);color:rgba(255,255,255,.7);padding:56px 8% 28px}
+  .ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:44px;margin-bottom:44px}
+  .ft-logo{font-family:var(--font-d);font-size:19px;font-weight:600;color:#fff;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .ft-logo-icon{width:32px;height:32px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .ft-desc{font-size:13px;color:rgba(255,255,255,.45);line-height:1.65;max-width:240px}
+  .ft-col h5{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.35);margin-bottom:14px}
+  .ft-col a{display:block;text-decoration:none;color:rgba(255,255,255,.55);font-size:13px;margin-bottom:9px;transition:color .2s}
+  .ft-col a:hover{color:#fff}
+  .ft-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:22px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.3)}
+
+  @media(max-width:900px){
+    .hero{grid-template-columns:1fr;padding-top:90px}
+    .hero-visual{display:none}
+    .feat-grid,.cen-grid,.testi-grid{grid-template-columns:1fr}
+    .how-grid{grid-template-columns:1fr}
+    .ft-grid{grid-template-columns:1fr 1fr}
+    .nav-links{display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="{{ url_for('index') }}" class="nav-logo">
+    <div class="nav-logo-icon">🌟</div>
+    Little Stars
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#centers">Centers</a></li>
+    <li><a href="#testi">Testimonials</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Register →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span class="badge-dot"></span> Trusted by 500+ families across India</div>
+    <h1>WEB BASED CHILD CARE<br><span>MANAGEMENT SYSTEM</span></h1>
+    <div class="hero-btns">
+      <a href="{{ url_for('register') }}" class="btn btn-peach btn-lg">Get Started Free →</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline btn-lg">Login to Portal</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">5+</div><div class="stat-label">Care Centers</div></div>
+      <div class="stat-div"></div>
+      <div><div class="stat-num">500+</div><div class="stat-label">Children Enrolled</div></div>
+      <div class="stat-div"></div>
+      <div><div class="stat-num">98%</div><div class="stat-label">Parent Satisfaction</div></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hv-card hv-card-main">
+      <div class="hv-label">Today's Attendance</div>
+      <div class="hv-title">Morning Session</div>
+      <div class="hv-row">
+        <div class="avatars">
+          <div class="av av1">AA</div><div class="av av2">DV</div>
+          <div class="av av3">RL</div><div class="av av4">SK</div>
+          <div class="av avm">+8</div>
+        </div>
+        <div class="hv-pct">92%</div>
+      </div>
+    </div>
+    <div class="hv-grid">
+      <div class="hv-card"><div class="hv-mini-icon i-sky">🍱</div><div class="hv-num">12</div><div class="hv-label">Activities</div><div class="hv-desc">Meals, Play &amp; Learning</div></div>
+      <div class="hv-card"><div class="hv-mini-icon i-blue">🔔</div><div class="hv-num">3</div><div class="hv-label">Notifications</div><div class="hv-desc">Unread alerts</div></div>
+    </div>
+    <div class="hv-grid">
+      <div class="hv-card"><div class="hv-mini-icon i-indigo">💳</div><div class="hv-num">₹8K</div><div class="hv-label">Fees Collected</div><div class="hv-desc">This month</div></div>
+      <div class="hv-card"><div class="hv-mini-icon i-peach">🚗</div><div class="hv-num">2</div><div class="hv-label">Pickups</div><div class="hv-desc">Pending OTP verify</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="feat-bg">
+  <div class="sec-hdr">
+    <div class="sec-tag">Core Features</div>
+    <h2 class="sec-h2">Everything You Need, All in One Place</h2>
+    <p class="sec-p">From daily attendance to fee management — our platform handles all child care operations with simplicity.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card fc-b"><div class="feat-icon fi-b">📋</div><h3>Attendance Tracking</h3><p>Real-time check-in/check-out with Present, Absent, Late, and Half-Day status reporting.</p></div>
+    <div class="feat-card fc-s"><div class="feat-icon fi-s">🍼</div><h3>Activity Logs</h3><p>Record meals, sleep times, learning sessions, and health notes for each child every day.</p></div>
+    <div class="feat-card fc-i"><div class="feat-icon fi-i">💳</div><h3>Fee Management</h3><p>Automated fee tracking, payment receipts, overdue alerts, and multiple care plan support.</p></div>
+    <div class="feat-card fc-p"><div class="feat-icon fi-p">🚗</div><h3>OTP Pickup System</h3><p>Secure child pickup with OTP verification. Only authorized pickups — keeping your child safe.</p></div>
+    <div class="feat-card fc-t"><div class="feat-icon fi-t">📊</div><h3>Reports &amp; Insights</h3><p>Comprehensive dashboards for admin, staff, and parents with attendance and financial reports.</p></div>
+    <div class="feat-card fc-r"><div class="feat-icon fi-r">🔔</div><h3>Smart Notifications</h3><p>Instant alerts for attendance updates, fee reminders, pickup requests, and activity summaries.</p></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="how-grid">
+    <div>
+      <div class="sec-tag">How It Works</div>
+      <h2 class="sec-h2">Designed for Everyone in the Center</h2>
+      <p style="font-size:15px;color:var(--slate);margin-bottom:36px;line-height:1.7">Three distinct portals — each tailored to the needs of admin, staff, and parents.</p>
+      <div class="steps">
+        <div class="step active" onclick="switchRole('admin',this)">
+          <div class="step-num">1</div>
+          <div><h4>Admin — Full Control</h4><p>Manage centers, enroll staff &amp; parents, monitor all reports and configure fee structures.</p></div>
+        </div>
+        <div class="step" onclick="switchRole('staff',this)">
+          <div class="step-num">2</div>
+          <div><h4>Staff — Daily Operations</h4><p>Mark attendance, log daily activities, verify pickups, and communicate updates to parents.</p></div>
+        </div>
+        <div class="step" onclick="switchRole('parent',this)">
+          <div class="step-num">3</div>
+          <div><h4>Parent — Stay Connected</h4><p>Track attendance, view daily activity logs, pay fees, and request pickups securely.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="how-panel">
+      <div class="role-tabs">
+        <button class="rtab active" id="tab-admin" onclick="switchRole('admin')">Admin</button>
+        <button class="rtab" id="tab-staff" onclick="switchRole('staff')">Staff</button>
+        <button class="rtab" id="tab-parent" onclick="switchRole('parent')">Parent</button>
+      </div>
+      <div id="role-panels"></div>
+    </div>
+  </div>
+</section>
+
+<section id="centers" class="cen-bg">
+  <div class="sec-tag">Our Centers</div>
+  <h2 class="sec-h2">Serving Families Across India</h2>
+  <p style="font-size:15px;color:var(--slate);line-height:1.7">Five premier child care centers staffed by trained caregivers and educators.</p>
+  <div class="cen-grid">
+    <div class="cen-card">
+      <div class="cen-top ct1">🌟<span class="cen-cap">Cap: 120</span></div>
+      <div class="cen-body"><div class="cen-name">Little Stars Child Care</div><div class="cen-loc">📍 Chennai</div><div class="cen-meta"><div><div class="cen-mk">Manager</div><div class="cen-mv">Priya Raman</div></div><div><div class="cen-mk">Contact</div><div class="cen-mv">+91 98765 43210</div></div></div></div>
+    </div>
+    <div class="cen-card">
+      <div class="cen-top ct2">😄<span class="cen-cap">Cap: 90</span></div>
+      <div class="cen-body"><div class="cen-name">Happy Kids Day Care</div><div class="cen-loc">📍 Coimbatore</div><div class="cen-meta"><div><div class="cen-mk">Manager</div><div class="cen-mv">Kavitha S</div></div><div><div class="cen-mk">Contact</div><div class="cen-mv">+91 91234 56780</div></div></div></div>
+    </div>
+    <div class="cen-card">
+      <div class="cen-top ct3">🌈<span class="cen-cap">Cap: 150</span></div>
+      <div class="cen-body"><div class="cen-name">Bright Future Kids Zone</div><div class="cen-loc">📍 Bengaluru</div><div class="cen-meta"><div><div class="cen-mk">Manager</div><div class="cen-mv">Sneha Reddy</div></div><div><div class="cen-mk">Contact</div><div class="cen-mv">+91 90123 45678</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="testi">
+  <div class="sec-hdr">
+    <div class="sec-tag">Testimonials</div>
+    <h2 class="sec-h2">Loved by Families</h2>
+    <p class="sec-p">Hear from the parents and staff who use our platform every day.</p>
+  </div>
+  <div class="testi-grid">
+    <div class="tcard"><div class="stars">★★★★★</div><p class="ttext">"The daily activity logs give me complete peace of mind. I know exactly what my son ate, how long he slept, and what he learned — from my phone."</p><div class="tauthor"><div class="tav tb">VR</div><div><div class="tname">Venkatesh R</div><div class="trole">Parent · Chennai</div></div></div></div>
+    <div class="tcard"><div class="stars">★★★★★</div><p class="ttext">"As a caregiver, marking attendance and logging activities used to take so much time. This platform makes my daily work so much faster."</p><div class="tauthor"><div class="tav ts">AN</div><div><div class="tname">Anitha Kumar</div><div class="trole">Staff · Chennai</div></div></div></div>
+    <div class="tcard"><div class="stars">★★★★★</div><p class="ttext">"The OTP-based pickup system is a game-changer for safety. No more worrying about unauthorized pickups — every handover is verified."</p><div class="tauthor"><div class="tav ti">LD</div><div><div class="tname">Lakshmi Devi</div><div class="trole">Parent · Coimbatore</div></div></div></div>
+  </div>
+</section>
+
+<div class="cta-wrap">
+  <div class="cta-box">
+    <h2>Join Thousands of Happy Families</h2>
+    <p>Register your account and experience worry-free child care management today.</p>
+    <div class="cta-btns">
+      <a href="{{ url_for('register') }}" class="btn btn-white btn-lg">Register Now →</a>
+      <a href="{{ url_for('login') }}" class="btn btn-ghost btn-lg">Already registered? Login</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="ft-grid">
+    <div><div class="ft-logo"><div class="ft-logo-icon">🌟</div> Little Stars Care</div><p class="ft-desc">A comprehensive child care management system connecting parents, staff, and centers.</p></div>
+    <div class="ft-col"><h5>Platform</h5><a href="#">Features</a><a href="#">Centers</a><a href="#">Fee Plans</a><a href="#">Security</a></div>
+    <div class="ft-col"><h5>Users</h5><a href="{{ url_for('register') }}">Parent Register</a><a href="{{ url_for('register') }}">Staff Register</a><a href="{{ url_for('login') }}">Login Portal</a></div>
+    <div class="ft-col"><h5>Support</h5><a href="#">Help Center</a><a href="#">Contact Us</a><a href="#">Privacy Policy</a></div>
+  </div>
+  <div class="ft-bottom">
+    <span>© 2026 Little Stars Child Care Management. All rights reserved.</span>
+    <span>Made with ❤️ for families across India</span>
+  </div>
+</footer>
+
+<script>
+const rolePanels={
+  admin:[{icon:'🏫',text:'Manage all centers & capacity',sub:'CC-001 · CC-002 · CC-003...'},{icon:'👥',text:'Register & manage staff/parents',sub:'Add, edit, activate, deactivate'},{icon:'📊',text:'Full financial & attendance reports',sub:'Monthly summaries & exports'},{icon:'⚙️',text:'Configure fee plans & structures',sub:'Basic, Standard, Premium plans'}],
+  staff:[{icon:'✅',text:'Mark daily attendance',sub:'Present / Absent / Late / Half-Day'},{icon:'📓',text:'Log child activities & meals',sub:'Meal plan, sleep, learning, health'},{icon:'🚗',text:'Verify pickup with OTP',sub:'Scan & confirm authorized pickups'},{icon:'🔔',text:'Send & receive notifications',sub:'Alerts to parents in real time'}],
+  parent:[{icon:'📅',text:"View child's attendance calendar",sub:'Check-in & check-out times'},{icon:'🍱',text:'See daily activity reports',sub:'Meals, play, learning, health'},{icon:'💳',text:'Pay fees & view receipts',sub:'Online payment, balance tracking'},{icon:'🔑',text:'Generate pickup OTP',sub:'Secure & time-limited codes'}]
+};
+function switchRole(role,stepEl){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
+  if(stepEl)stepEl.classList.add('active');
+  else{const s=document.querySelectorAll('.step');const i={admin:0,staff:1,parent:2}[role];if(s[i])s[i].classList.add('active');}
+  const tab=document.getElementById('tab-'+role);if(tab)tab.classList.add('active');
+  document.getElementById('role-panels').innerHTML=rolePanels[role].map(p=>`<div class="pitem"><div class="picon">${p.icon}</div><div><div class="pt">${p.text}</div><div class="ps">${p.sub}</div></div></div>`).join('');
+}
+switchRole('admin');
+</script>
+</body>
+</html>

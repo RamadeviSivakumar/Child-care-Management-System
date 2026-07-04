@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">
+                <i class="fas fa-clipboard-check text-primary me-2"></i>Attendance
+            </h2>
+            <p class="text-muted mb-0">Track and manage daily attendance</p>
+        </div>
+        {% if session.role in ['admin', 'staff'] %}
+        <a href="{{ url_for('mark_attendance') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Mark Attendance
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        {% for stat in summary %}
+        <div class="col-md-3">
+            <div class="card dashboard-card border-start border-4 border-{{ 'success' if stat.status == 'Present' else 'danger' if stat.status == 'Absent' else 'warning' if stat.status == 'Late' else 'info' }}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">{{ stat.status }}</h6>
+                            <h3>{{ stat.count }}</h3>
+                        </div>
+                        <div class="icon-box bg-{{ 'success' if stat.status == 'Present' else 'danger' if stat.status == 'Absent' else 'warning' if stat.status == 'Late' else 'info' }}-light">
+                            <i class="fas fa-{{ 'check' if stat.status == 'Present' else 'times' if stat.status == 'Absent' else 'clock' if stat.status == 'Late' else 'adjust' }}
+                               text-{{ 'success' if stat.status == 'Present' else 'danger' if stat.status == 'Absent' else 'warning' if stat.status == 'Late' else 'info' }}"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Filters -->
+    <div class="card dashboard-card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" name="date" value="{{ date_filter }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" name="status">
+                        <option value="">All</option>
+                        <option value="Present" {{ 'selected' if status_filter == 'Present' }}>Present</option>
+                        <option value="Absent" {{ 'selected' if status_filter == 'Absent' }}>Absent</option>
+                        <option value="Late" {{ 'selected' if status_filter == 'Late' }}>Late</option>
+                        <option value="Half-Day" {{ 'selected' if status_filter == 'Half-Day' }}>Half-Day</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-filter me-1"></i>Filter
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <a href="{{ url_for('export_attendance_pdf') }}?month={{ now.month }}&year={{ now.year }}" class="btn btn-outline-success w-100">
+                        <i class="fas fa-file-pdf me-1"></i>Export PDF
+                    </a>
+                </div>
+                <div class="col-md-2 text-end">
+                    <label class="form-label">&nbsp;</label>
+                    <span class="text-muted d-block">Total: <strong>{{ total }}</strong></span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="card dashboard-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Photo</th>
+                            <th>Child</th>
+                            <th>Parent</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Marked By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for att in attendance %}
+                        <tr>
+                            <td>
+                                <img src="{{ url_for('static', filename='uploads/children/' + att.photo) }}" 
+                                     class="rounded-circle" width="40" height="40"
+                                     onerror="this.src='https://via.placeholder.com/40'">
+                            </td>
+                            <td><strong>{{ att.child_name }}</strong></td>
+                            <td>{{ att.parent_name }}</td>
+                            <td>{{ att.date.strftime('%b %d, %Y') }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if att.status == 'Present' else 'danger' if att.status == 'Absent' else 'warning' if att.status == 'Late' else 'info' }}">
+                                    {{ att.status }}
+                                </span>
+                            </td>
+                            <td>{{ att.check_in_time or '-' }}</td>
+                            <td>{{ att.check_out_time or '-' }}</td>
+                            <td>{{ att.staff_name or 'System' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="fas fa-clipboard fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No attendance records found</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if total_pages > 1 %}
+        <div class="card-footer">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item {{ 'disabled' if page <= 1 }}">
+                        <a class="page-link" href="{{ url_for('attendance_list', page=page-1, date=date_filter, status=status_filter) }}">Previous</a>
+                    </li>
+                    {% for p in range(1, total_pages + 1) %}
+                    <li class="page-item {{ 'active' if p == page }}">
+                        <a class="page-link" href="{{ url_for('attendance_list', page=p, date=date_filter, status=status_filter) }}">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+                    <li class="page-item {{ 'disabled' if page >= total_pages }}">
+                        <a class="page-link" href="{{ url_for('attendance_list', page=page+1, date=date_filter, status=status_filter) }}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

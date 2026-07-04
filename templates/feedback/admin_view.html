@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}Feedback Overview{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+
+  <div class="d-flex align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-0"><i class="fas fa-star text-warning me-2"></i>Feedback Overview</h4>
+      <small class="text-muted">Staff ratings and service reviews from parents</small>
+    </div>
+  </div>
+
+  <!-- Rating Summary Cards -->
+  <div class="row g-3 mb-4">
+
+    <!-- Staff Ratings -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-bottom py-3">
+          <h6 class="fw-semibold mb-0"><i class="fas fa-user-tie text-info me-2"></i>Staff Ratings</h6>
+        </div>
+        <div class="card-body p-0">
+          {% if staff_ratings %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">Staff Member</th>
+                  <th class="text-center">Reviews</th>
+                  <th class="text-center">Avg Rating</th>
+                  <th>Stars</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in staff_ratings %}
+                <tr>
+                  <td class="ps-3 fw-semibold">{{ s.staff_name }}</td>
+                  <td class="text-center">
+                    <span class="badge bg-light text-dark">{{ s.total }}</span>
+                  </td>
+                  <td class="text-center fw-bold {% if s.avg_rating and s.avg_rating >= 4 %}text-success{% elif s.avg_rating and s.avg_rating >= 3 %}text-warning{% elif s.avg_rating %}text-danger{% endif %}">
+                    {{ s.avg_rating or '—' }}
+                  </td>
+                  <td>
+                    {% if s.avg_rating %}
+                      {% set full_stars = s.avg_rating|int %}
+                      {% set half = (s.avg_rating - full_stars) >= 0.5 %}
+                      <span class="text-warning">
+                        {% for i in range(full_stars) %}<i class="fas fa-star small"></i>{% endfor %}
+                        {% if half %}<i class="fas fa-star-half-alt small"></i>{% endif %}
+                      </span>
+                    {% else %}<span class="text-muted small">No reviews</span>{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-4 text-muted">No staff feedback yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Service Ratings -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-bottom py-3">
+          <h6 class="fw-semibold mb-0"><i class="fas fa-building text-success me-2"></i>Center / Service Ratings</h6>
+        </div>
+        <div class="card-body p-0">
+          {% if service_ratings %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">Center</th>
+                  <th class="text-center">Reviews</th>
+                  <th class="text-center">Avg Rating</th>
+                  <th>Stars</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in service_ratings %}
+                <tr>
+                  <td class="ps-3 fw-semibold">{{ c.center_name }}</td>
+                  <td class="text-center">
+                    <span class="badge bg-light text-dark">{{ c.total }}</span>
+                  </td>
+                  <td class="text-center fw-bold {% if c.avg_rating and c.avg_rating >= 4 %}text-success{% elif c.avg_rating and c.avg_rating >= 3 %}text-warning{% elif c.avg_rating %}text-danger{% endif %}">
+                    {{ c.avg_rating or '—' }}
+                  </td>
+                  <td>
+                    {% if c.avg_rating %}
+                      {% set full_stars = c.avg_rating|int %}
+                      {% set half = (c.avg_rating - full_stars) >= 0.5 %}
+                      <span class="text-warning">
+                        {% for i in range(full_stars) %}<i class="fas fa-star small"></i>{% endfor %}
+                        {% if half %}<i class="fas fa-star-half-alt small"></i>{% endif %}
+                      </span>
+                    {% else %}<span class="text-muted small">No reviews</span>{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-4 text-muted">No service feedback yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter + Full Feedback List -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom py-3">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h6 class="fw-semibold mb-0"><i class="fas fa-list text-secondary me-2"></i>All Feedback
+          <span class="badge bg-secondary ms-2">{{ feedbacks|length }}</span>
+        </h6>
+
+        <!-- Filter Form -->
+        <form method="GET" class="d-flex gap-2 flex-wrap align-items-end">
+          <select name="type" class="form-select form-select-sm" style="width:auto"
+                  onchange="this.form.submit()">
+            <option value="">All Types</option>
+            <option value="staff"   {% if filter_type == 'staff'   %}selected{% endif %}>Staff</option>
+            <option value="service" {% if filter_type == 'service' %}selected{% endif %}>Service</option>
+          </select>
+
+          {% if filter_type == 'staff' %}
+          <select name="target_id" class="form-select form-select-sm" style="width:auto"
+                  onchange="this.form.submit()">
+            <option value="">All Staff</option>
+            {% for s in all_staff %}
+            <option value="{{ s.staff_id }}"
+                    {% if filter_target == s.staff_id|string %}selected{% endif %}>
+              {{ s.staff_name }}
+            </option>
+            {% endfor %}
+          </select>
+          {% elif filter_type == 'service' %}
+          <select name="target_id" class="form-select form-select-sm" style="width:auto"
+                  onchange="this.form.submit()">
+            <option value="">All Centers</option>
+            {% for c in all_centers %}
+            <option value="{{ c.center_id }}"
+                    {% if filter_target == c.center_id|string %}selected{% endif %}>
+              {{ c.center_name }}
+            </option>
+            {% endfor %}
+          </select>
+          {% endif %}
+
+          {% if filter_type or filter_target %}
+          <a href="{{ url_for('datewise_feedback.feedback_admin') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-times me-1"></i>Clear
+          </a>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+
+    <div class="card-body p-0">
+      {% if feedbacks %}
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">Date</th>
+              <th>Type</th>
+              <th>Target</th>
+              <th>Submitted By</th>
+              <th>Rating</th>
+              <th>Comment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fb in feedbacks %}
+            <tr>
+              <td class="ps-3 text-muted small">{{ fb.created_at.strftime('%d %b %Y') }}</td>
+              <td>
+                <span class="badge bg-{% if fb.feedback_type == 'staff' %}info{% else %}success{% endif %}">
+                  {{ fb.feedback_type|title }}
+                </span>
+              </td>
+              <td class="fw-semibold">{{ fb.target_name or '—' }}</td>
+              <td>
+                {{ fb.submitted_by }}
+                {% if fb.is_anonymous %}
+                  <span class="badge bg-secondary ms-1">Anon</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="text-warning">
+                  {% for i in range(1, 6) %}
+                    <i class="fa{% if i <= fb.rating %}s{% else %}r{% endif %} fa-star small"></i>
+                  {% endfor %}
+                </span>
+                <span class="ms-1 small text-muted">({{ fb.rating }}/5)</span>
+              </td>
+              <td>
+                {% if fb.comment %}
+                  <span class="text-muted" data-bs-toggle="tooltip" title="{{ fb.comment }}">
+                    {{ fb.comment[:60] }}{% if fb.comment|length > 60 %}…{% endif %}
+                  </span>
+                {% else %}
+                  <span class="text-muted small fst-italic">No comment</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-comment-slash fa-2x mb-2 d-block"></i>
+        No feedback found{% if filter_type %} for the selected filter{% endif %}.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Bootstrap tooltips
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+    new bootstrap.Tooltip(el);
+  });
+});
+</script>
+{% endblock %}

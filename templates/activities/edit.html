@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Activity - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Edit Activity</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Child</label>
+                                <input type="text" class="form-control" value="{{ activity.child_name }}" disabled>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Meal Plan</label>
+                                <textarea class="form-control" name="meal_plan" rows="2">{{ activity.meal_plan or '' }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Sleep Time</label>
+                                <input type="text" class="form-control" name="sleep_time" value="{{ activity.sleep_time or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Play Time</label>
+                                <input type="text" class="form-control" name="play_time" value="{{ activity.play_time or '' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Learning Notes</label>
+                                <textarea class="form-control" name="learning_notes" rows="2">{{ activity.learning_notes or '' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Exercise Notes</label>
+                                <textarea class="form-control" name="exercise_notes" rows="2">{{ activity.exercise_notes or '' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Health Notes</label>
+                                <textarea class="form-control" name="health_notes" rows="2">{{ activity.health_notes or '' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Extra Notes</label>
+                                <textarea class="form-control" name="extra_notes" rows="2">{{ activity.extra_notes or '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Activity
+                            </button>
+                            <a href="{{ url_for('activities_list') }}" class="btn btn-secondary ms-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

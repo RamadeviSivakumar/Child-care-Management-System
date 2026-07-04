@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Pickup Logs - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">
+                <i class="fas fa-history text-primary me-2"></i>Pickup Logs
+            </h2>
+            <p class="text-muted mb-0">History of verified pickups</p>
+        </div>
+        <a href="{{ url_for('pickup_list') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back
+        </a>
+    </div>
+
+    <div class="card dashboard-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Child</th>
+                            <th>OTP</th>
+                            <th>Verified By</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.log_time.strftime('%b %d, %Y %I:%M %p') }}</td>
+                            <td><strong>{{ log.child_name }}</strong></td>
+                            <td><span class="badge bg-secondary">{{ log.otp_code }}</span></td>
+                            <td>{{ log.staff_name or 'System' }}</td>
+                            <td>
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check me-1"></i>{{ log.pickup_status }}
+                                </span>
+                            </td>
+                            <td>{{ log.notes or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No pickup logs found</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

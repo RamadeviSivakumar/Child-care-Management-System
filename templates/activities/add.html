@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Add Activity - Child Care Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add Daily Activity</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Select Child *</label>
+                                <select class="form-select" name="child_id" required>
+                                    <option value="">Choose child...</option>
+                                    {% for child in children %}
+                                    <option value="{{ child.child_id }}">{{ child.child_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Activity Date *</label>
+                                <input type="date" class="form-control" name="activity_date" value="{{ now.strftime('%Y-%m-%d') }}" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Meal Plan</label>
+                                <textarea class="form-control" name="meal_plan" rows="2" placeholder="Breakfast, Lunch, Snacks..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Sleep Time</label>
+                                <input type="text" class="form-control" name="sleep_time" placeholder="e.g., 1:00 PM - 2:30 PM">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Play Time</label>
+                                <input type="text" class="form-control" name="play_time" placeholder="e.g., 10:00 AM - 11:00 AM">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Learning Notes</label>
+                                <textarea class="form-control" name="learning_notes" rows="2" placeholder="What did the child learn today?"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Exercise Notes</label>
+                                <textarea class="form-control" name="exercise_notes" rows="2" placeholder="Physical activities..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Health Notes</label>
+                                <textarea class="form-control" name="health_notes" rows="2" placeholder="Health observations..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Extra Notes</label>
+                                <textarea class="form-control" name="extra_notes" rows="2" placeholder="Any additional notes..."></textarea>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Activity
+                            </button>
+                            <a href="{{ url_for('activities_list') }}" class="btn btn-secondary ms-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
